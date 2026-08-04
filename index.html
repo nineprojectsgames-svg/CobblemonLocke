@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitácora Cobblemon Locke</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14171b;
+    --bg-deep: #0d1013;
+    --panel: #1c2126;
+    --slot: #262c33;
+    --slot-light: #3b434c;
+    --slot-dark: #0a0c0e;
+    --text: #ece8dd;
+    --text-muted: #8f98a3;
+    --text-faint: #5c646d;
+    --red: #c5473a;
+    --red-dim: #7a2f28;
+    --green: #6f9b52;
+    --green-dim: #3f5a33;
+    --gold: #d8ab4e;
+    --gold-dim: #8a6b2c;
+    --blue: #4d84a8;
+    --purple: #8c6bb0;
+    --font-display: 'Press Start 2P', monospace;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --radius: 3px;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    background-image:
+      linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 6%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 32px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 32px);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+  }
+  ::selection{ background: var(--red); color: #fff; }
+  button{ font-family: var(--font-body); cursor: pointer; }
+  input, select, textarea{ font-family: var(--font-body); }
+  a{ color: var(--gold); }
+
+  /* ---------- Layout ---------- */
+  .app{ display:flex; min-height:100vh; }
+  .sidebar{
+    width: 220px; flex-shrink:0;
+    background: var(--bg-deep);
+    border-right: 4px solid var(--slot-dark);
+    display:flex; flex-direction:column;
+    padding: 18px 0;
+    position: sticky; top:0; height:100vh;
+  }
+  .brand{
+    font-family: var(--font-display);
+    font-size: 11px;
+    line-height:1.7;
+    color: var(--gold);
+    padding: 0 18px 20px 18px;
+    border-bottom: 2px dashed var(--slot-light);
+    margin-bottom: 10px;
+  }
+  .brand small{ display:block; color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; margin-top:6px; letter-spacing: .5px;}
+  .nav-btn{
+    display:flex; align-items:center; gap: 10px;
+    background: none; border:none; color: var(--text-muted);
+    text-align:left; padding: 12px 18px; font-size: 13.5px; font-weight:600;
+    border-left: 3px solid transparent;
+  }
+  .nav-btn .ic{ font-size: 16px; width:20px; text-align:center; }
+  .nav-btn:hover{ color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-btn.active{ color: var(--text); background: rgba(197,71,58,0.12); border-left-color: var(--red); }
+  .sidebar-foot{ margin-top:auto; padding: 14px 18px 0 18px; border-top: 2px dashed var(--slot-light); font-family: var(--font-mono); font-size: 10.5px; color: var(--text-faint); }
+
+  main{ flex:1; min-width:0; padding: 28px 34px 60px; }
+  .topbar{ display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom: 26px; }
+  .topbar h1{ font-family: var(--font-display); font-size: 15px; margin:0; letter-spacing: .5px; }
+  .chip-row{ display:flex; gap:8px; flex-wrap:wrap; margin-left:auto; }
+  .chip{
+    background: var(--panel); border: 1px solid var(--slot-light); border-radius: var(--radius);
+    padding: 6px 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted);
+    display:flex; gap:6px; align-items:center;
+  }
+  .chip b{ color: var(--text); }
+
+  .view{ display:none; animation: fadein .15s ease; }
+  .view.active{ display:block; }
+  @keyframes fadein{ from{opacity:0; transform: translateY(4px);} to{opacity:1; transform:none;} }
+
+  .card{
+    background: var(--panel);
+    border: 1px solid var(--slot-light);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+  }
+  h2.section-title{
+    font-family: var(--font-display); font-size: 13px; color: var(--gold);
+    margin: 0 0 16px 0; letter-spacing: .5px;
+  }
+  h3.sub-title{ font-family: var(--font-display); font-size: 10.5px; color: var(--text); margin: 0 0 10px 0; }
+  p{ line-height:1.6; color: var(--text-muted); }
+
+  /* ---------- Reglas ---------- */
+  .rules-grid{ display:grid; grid-template-columns: 1.1fr .9fr; gap: 18px; }
+  @media (max-width: 900px){ .rules-grid{ grid-template-columns: 1fr; } }
+  ul.rules-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  ul.rules-list li{
+    display:flex; gap:10px; align-items:flex-start;
+    background: rgba(255,255,255,0.02);
+    border-left: 3px solid var(--red);
+    padding: 10px 12px; border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 13.5px; color: var(--text);
+  }
+  ul.rules-list li .num{ font-family: var(--font-mono); color: var(--red); font-weight:700; flex-shrink:0; }
+  .reward-table{ width:100%; border-collapse: collapse; font-size: 13px; }
+  .reward-table th, .reward-table td{ text-align:left; padding: 8px 6px; border-bottom: 1px solid var(--slot-light); }
+  .reward-table th{ color: var(--text-faint); font-family: var(--font-mono); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+  .tag{ display:inline-block; padding:2px 7px; border-radius: 10px; font-size:10.5px; font-family: var(--font-mono); }
+  .tag.crianza{ background: rgba(111,155,82,.18); color: var(--green); }
+  .tag.dominante{ background: rgba(140,107,176,.18); color: var(--purple); }
+  .tag.legendario{ background: rgba(216,171,78,.18); color: var(--gold); }
+
+  /* ---------- Biomas ---------- */
+  .biome-progress{ display:flex; align-items:center; gap:12px; margin-bottom: 18px; }
+  .bar-track{ flex:1; height:10px; background: var(--slot-dark); border-radius:6px; overflow:hidden; }
+  .bar-fill{ height:100%; background: linear-gradient(90deg, var(--green-dim), var(--green)); }
+  .group-block{ margin-bottom: 24px; }
+  .group-heading{ font-family: var(--font-mono); font-size: 12px; color: var(--text-faint); text-transform:uppercase; letter-spacing:1px; margin: 0 0 10px 2px; display:flex; align-items:center; gap:8px;}
+  .group-heading::after{ content:""; flex:1; height:1px; background: var(--slot-light); }
+  .slot-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .slot{
+    background: var(--slot);
+    border-radius: 2px;
+    padding: 10px;
+    box-shadow: inset -2px -2px 0 var(--slot-dark), inset 2px 2px 0 var(--slot-light);
+    display:flex; flex-direction:column; gap:6px;
+    border-top: 3px solid var(--slot-light);
+    transition: border-color .15s ease;
+  }
+  .slot.is-vivo{ border-top-color: var(--green); }
+  .slot.is-muerto{ border-top-color: var(--red); opacity:.85; }
+  .slot-label{ font-size: 11px; color: var(--text-muted); font-weight:700; }
+  .slot input, .slot select{
+    background: var(--bg-deep); border: 1px solid var(--slot-light); color: var(--text);
+    border-radius: 2px; padding: 5px 7px; font-size: 12.5px; width:100%;
+  }
+  .slot input::placeholder{ color: var(--text-faint); }
+  .slot input:focus, .slot select:focus{ outline: 2px solid var(--gold); outline-offset:1px; }
+
+  .biome-filters{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .biome-filters input[type="text"]{ flex:1; min-width:200px; background: var(--bg-deep); border:1px solid var(--slot-light); color:var(--text); border-radius:2px; padding:8px 10px; font-size:13px; }
+  .biome-filters select{ background: var(--bg-deep); border:1px solid var(--slot-light); color:var(--text); border-radius:2px; padding:8px 10px; font-size:13px; }
+  .slot.hidden-by-filter{ display:none; }
+  .group-block.hidden-by-filter{ display:none; }
+
+  .extras-wrap{ display:grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap:16px; margin-top: 8px; }
+
+  /* ---------- Equipo ---------- */
+  .team-slots{ display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:12px; margin-bottom: 22px; }
+  .team-slot{ background: var(--slot); border-radius:2px; padding:12px; min-height:90px; box-shadow: inset -2px -2px 0 var(--slot-dark), inset 2px 2px 0 var(--slot-light); display:flex; flex-direction:column; justify-content:center; gap:4px; position:relative; }
+  .team-slot.empty{ align-items:center; justify-content:center; color: var(--text-faint); font-size:12px; border: 1px dashed var(--slot-light); box-shadow:none; }
+  .team-slot .ts-species{ font-weight:700; font-size:13.5px; }
+  .team-slot .ts-origin{ font-size:11px; color: var(--text-muted); }
+  .team-slot .ts-remove{ position:absolute; top:6px; right:6px; background:none; border:none; color: var(--text-faint); font-size:13px; }
+  .team-slot .ts-remove:hover{ color: var(--red); }
+  .picker-list{ display:flex; flex-direction:column; gap:6px; max-height: 420px; overflow-y:auto; padding-right:4px; }
+  .picker-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; background: rgba(255,255,255,0.02); border:1px solid var(--slot-light); border-radius:2px; padding:8px 10px; font-size:13px; }
+  .picker-row .pr-info{ display:flex; flex-direction:column; }
+  .picker-row .pr-origin{ font-size:11px; color: var(--text-muted); }
+  .picker-row.in-team{ border-color: var(--green); }
+
+  /* ---------- Logros ---------- */
+  .badge-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:12px; }
+  .badge-card{ background: var(--slot); border-radius:2px; padding:14px; box-shadow: inset -2px -2px 0 var(--slot-dark), inset 2px 2px 0 var(--slot-light); opacity:.45; filter:grayscale(1); }
+  .badge-card.unlocked{ opacity:1; filter:none; box-shadow: inset -2px -2px 0 var(--slot-dark), inset 2px 2px 0 var(--gold); }
+  .badge-card .b-icon{ font-size: 22px; }
+  .badge-card .b-name{ font-weight:700; font-size:13.5px; margin-top:6px; }
+  .badge-card .b-desc{ font-size:11.5px; color: var(--text-muted); margin-top:4px; line-height:1.4; }
+
+  /* ---------- Resumen ---------- */
+  #resumenCard{ background: linear-gradient(160deg, #1c2126 0%, #14171b 100%); border: 2px solid var(--gold-dim); border-radius:4px; padding:28px; max-width:560px; }
+  #resumenCard h2{ font-family: var(--font-display); font-size:16px; color: var(--gold); margin:0 0 4px 0; }
+  #resumenCard .rc-sub{ font-family: var(--font-mono); font-size:11px; color: var(--text-faint); margin-bottom:18px; }
+  #resumenCard .rc-stats{ display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-bottom:18px; }
+  #resumenCard .rc-stat{ background: rgba(255,255,255,0.03); border-radius:2px; padding:10px; text-align:center; }
+  #resumenCard .rc-stat .v{ font-family: var(--font-mono); font-size:18px; color: var(--gold); }
+  #resumenCard .rc-stat .l{ font-size:10px; color: var(--text-muted); margin-top:2px; }
+  #resumenCard .rc-badges{ display:flex; flex-wrap:wrap; gap:6px; }
+  #resumenCard .rc-badge{ background: rgba(216,171,78,0.12); border:1px solid var(--gold-dim); color: var(--gold); font-size:10.5px; padding:3px 8px; border-radius:10px; }
+  .extra-cat h4{ font-family: var(--font-mono); font-size: 12px; margin: 0 0 8px 0; display:flex; align-items:center; justify-content:space-between; }
+  .extra-cat h4 .add-btn{ background: var(--slot); border:1px solid var(--slot-light); color: var(--text); border-radius:2px; padding:2px 8px; font-size:12px; }
+  .extra-row{ display:grid; grid-template-columns: 1fr 1fr 90px 26px; gap:6px; margin-bottom:6px; }
+  .extra-row input, .extra-row select{ background: var(--bg-deep); border:1px solid var(--slot-light); color: var(--text); border-radius:2px; padding:5px 6px; font-size:12px; width:100%; }
+  .extra-row .del-btn{ background: var(--red-dim); border:none; color:#fff; border-radius:2px; font-size:12px; }
+  .empty-hint{ color: var(--text-faint); font-size: 12px; font-style: italic; }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    background: var(--slot); border: 1px solid var(--slot-light); color: var(--text);
+    padding: 9px 16px; border-radius: var(--radius); font-size: 13px; font-weight:600;
+    box-shadow: inset -1px -1px 0 var(--slot-dark), inset 1px 1px 0 var(--slot-light);
+  }
+  .btn:hover{ filter: brightness(1.12); }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; filter:none; }
+  .btn-primary{ background: var(--red-dim); border-color: var(--red); }
+  .btn-gold{ background: #4a3a1a; border-color: var(--gold); color: var(--gold); }
+  .btn-danger{ background: #3a1414; border-color: var(--red); color: #ff9c8f; }
+  .btn-sm{ padding: 5px 10px; font-size: 12px; }
+
+  /* ---------- Ruletas ---------- */
+  .wheel-area{ display:flex; gap:34px; flex-wrap:wrap; align-items:center; }
+  .wheel-wrap{ position:relative; width:230px; height:230px; flex-shrink:0; }
+  .wheel-pointer{
+    position:absolute; top:-14px; left:50%; transform: translateX(-50%);
+    width:0; height:0; border-left:12px solid transparent; border-right:12px solid transparent;
+    border-top: 20px solid var(--gold); z-index:2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5));
+  }
+  .wheel{
+    width:100%; height:100%; border-radius:50%;
+    border: 6px solid var(--slot-dark);
+    box-shadow: 0 0 0 3px var(--slot-light), 0 10px 24px rgba(0,0,0,.5);
+    transition: transform 3.6s cubic-bezier(.16,.86,.24,1);
+    position:relative;
+  }
+  .wheel::after{
+    content:""; position:absolute; inset:0; margin:auto; width:26px; height:26px; border-radius:50%;
+    background: var(--bg-deep); border: 3px solid var(--gold); top:50%; left:50%; transform: translate(-50%,-50%);
+  }
+  .wheel-legend{ display:flex; flex-direction:column; gap:6px; font-size:12.5px; min-width:220px; }
+  .wheel-legend .leg-item{ display:flex; align-items:center; gap:8px; }
+  .leg-dot{ width:11px; height:11px; border-radius:2px; flex-shrink:0; }
+  .result-box{
+    margin-top:16px; padding: 12px 14px; border-radius: var(--radius); border:1px dashed var(--slot-light);
+    font-family: var(--font-mono); font-size: 13px; min-height: 20px; color: var(--text-muted);
+  }
+  .result-box.won{ border-color: var(--gold); color: var(--gold); }
+  table.history-table{ width:100%; border-collapse:collapse; margin-top:14px; font-size:12.5px; }
+  table.history-table th, table.history-table td{ padding:6px 8px; border-bottom:1px solid var(--slot-light); text-align:left; }
+  table.history-table th{ color: var(--text-faint); font-family: var(--font-mono); font-size:10.5px; text-transform:uppercase; }
+
+  /* ---------- Inventario ---------- */
+  .token-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap:14px; }
+  .token-card{ background: var(--slot); border-radius:2px; padding:14px; box-shadow: inset -2px -2px 0 var(--slot-dark), inset 2px 2px 0 var(--slot-light); display:flex; flex-direction:column; gap:8px; }
+  .token-card .t-name{ font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; }
+  .token-card .t-count{ font-family: var(--font-mono); font-size: 20px; color: var(--gold); }
+  .token-card .t-desc{ font-size: 11.5px; color: var(--text-muted); line-height:1.5; min-height: 44px; }
+
+  /* ---------- Perfil ---------- */
+  .stat-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap:12px; margin-top: 10px; }
+  .stat-box{ background: var(--slot); padding:14px; border-radius:2px; box-shadow: inset -2px -2px 0 var(--slot-dark), inset 2px 2px 0 var(--slot-light); }
+  .stat-box .val{ font-family: var(--font-mono); font-size: 24px; color: var(--gold); }
+  .stat-box .lab{ font-size: 11px; color: var(--text-muted); margin-top:4px; }
+  .field-row{ display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+  .field-row label{ font-size:12.5px; color: var(--text-muted); width:150px; flex-shrink:0; }
+  .field-row input{ background: var(--bg-deep); border:1px solid var(--slot-light); color:var(--text); border-radius:2px; padding:8px 10px; font-size:13px; flex:1; min-width:180px; }
+
+  /* ---------- Datos ---------- */
+  textarea.code-box{ width:100%; min-height:110px; background: var(--bg-deep); border:1px solid var(--slot-light); color: var(--text); border-radius:2px; padding:10px; font-family: var(--font-mono); font-size:11.5px; resize:vertical; }
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+
+  /* ---------- Toast / Modal ---------- */
+  #toast-root{ position:fixed; bottom:18px; right:18px; display:flex; flex-direction:column; gap:8px; z-index:999; }
+  .toast{ background: var(--panel); border:1px solid var(--slot-light); border-left:4px solid var(--green); padding:10px 14px; border-radius:2px; font-size:13px; box-shadow:0 6px 18px rgba(0,0,0,.4); animation: toastin .18s ease; }
+  .toast.err{ border-left-color: var(--red); }
+  @keyframes toastin{ from{ opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+  .modal-overlay{ position:fixed; inset:0; background: rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:1000; }
+  .modal-box{ background: var(--panel); border:1px solid var(--slot-light); border-radius:3px; padding:22px; width:360px; max-width:90vw; box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+  .modal-box h4{ margin:0 0 10px 0; font-family: var(--font-display); font-size:11.5px; color: var(--gold); }
+  .modal-box p{ font-size:13px; margin: 0 0 18px 0; }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:10px; }
+
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb{ background: var(--slot-light); border-radius: 6px; }
+
+  @media (max-width: 720px){
+    .app{ flex-direction:column; }
+    .sidebar{ position:static; width:100%; height:auto; flex-direction:row; overflow-x:auto; padding: 10px; }
+    .brand{ display:none; }
+    .nav-btn{ white-space:nowrap; border-left:none; border-bottom:3px solid transparent; }
+    .nav-btn.active{ border-bottom-color: var(--red); }
+    .sidebar-foot{ display:none; }
+    main{ padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">COBBLEMON<br>LOCKE<small>Bitácora de bioma</small></div>
+    <button class="nav-btn active" data-view="reglas"><span class="ic">📜</span> Reglas</button>
+    <button class="nav-btn" data-view="biomas"><span class="ic">🗺️</span> Biomas</button>
+    <button class="nav-btn" data-view="equipo"><span class="ic">🧩</span> Equipo actual</button>
+    <button class="nav-btn" data-view="ruletapvp"><span class="ic">🎡</span> Ruleta PvP</button>
+    <button class="nav-btn" data-view="diario"><span class="ic">🌅</span> Login diario</button>
+    <button class="nav-btn" data-view="inventario"><span class="ic">🎒</span> Inventario</button>
+    <button class="nav-btn" data-view="logros"><span class="ic">🏅</span> Logros</button>
+    <button class="nav-btn" data-view="perfil"><span class="ic">🧢</span> Perfil</button>
+    <button class="nav-btn" data-view="resumen"><span class="ic">📇</span> Resumen</button>
+    <button class="nav-btn" data-view="datos"><span class="ic">💾</span> Exportar / Importar</button>
+    <div class="sidebar-foot">Guardado automático<br>en este navegador.</div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <h1 id="playerHeading">Entrenador</h1>
+      <div class="chip-row" id="chipRow"></div>
+    </div>
+
+    <!-- REGLAS -->
+    <section id="view-reglas" class="view active">
+      <div class="rules-grid">
+        <div class="card">
+          <h2 class="section-title">Reglas del Locke</h2>
+          <ul class="rules-list" id="rulesList"></ul>
+        </div>
+        <div>
+          <div class="card">
+            <h3 class="sub-title">Ruleta diaria (00:00)</h3>
+            <p style="margin-top:-6px">Un giro por día, se resetea a la medianoche. Entrega uno de estos tokens:</p>
+            <table class="reward-table">
+              <tr><td><span class="tag crianza">Token de Crianza</span></td><td>Permite criar una vez</td></tr>
+              <tr><td><span class="tag dominante">Token de Dominante</span></td><td>Captura un dominante sin restricción</td></tr>
+              <tr><td><span class="tag legendario">Token de Legendario</span></td><td>Captura un legendario sin restricción</td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <h3 class="sub-title">Ruleta PvP (al ganar)</h3>
+            <p style="margin-top:-6px">Cada combate acordado entre jugadores; quien gana tira la ruleta:</p>
+            <table class="reward-table">
+              <tr><td>Revivir un Pokémon</td></tr>
+              <tr><td>Token de Crianza</td></tr>
+              <tr><td>Intento extra en un bioma a elección</td></tr>
+              <tr><td>Cápsula de Habilidad</td></tr>
+              <tr><td>Master Ball</td></tr>
+              <tr><td>Token de Dominante</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BIOMAS -->
+    <section id="view-biomas" class="view">
+      <div class="card">
+        <h2 class="section-title">Registro por bioma</h2>
+        <div class="biome-progress">
+          <div class="bar-track"><div class="bar-fill" id="biomeBarFill" style="width:0%"></div></div>
+          <span id="biomeProgressLabel" class="empty-hint" style="font-style:normal">0 / 0</span>
+        </div>
+        <div class="biome-filters">
+          <input type="text" id="biomeSearch" placeholder="Buscar por especie, mote o nombre de bioma...">
+          <select id="biomeStatusFilter">
+            <option value="all">Todos</option>
+            <option value="filled">Solo capturados</option>
+            <option value="empty">Solo vacíos</option>
+            <option value="vivo">Solo vivos</option>
+            <option value="muerto">Solo debilitados</option>
+          </select>
+        </div>
+        <div id="biomeGroups"></div>
+      </div>
+      <div class="card">
+        <h2 class="section-title">Capturas especiales</h2>
+        <p style="margin-top:-8px">Shinys, dominantes y legendarios no ocupan el cupo de un bioma: van acá.</p>
+        <div class="extras-wrap" id="extrasWrap"></div>
+      </div>
+    </section>
+
+    <!-- EQUIPO ACTUAL -->
+    <section id="view-equipo" class="view">
+      <div class="card">
+        <h2 class="section-title">Equipo actual</h2>
+        <p style="margin-top:-8px">Elegí hasta 6 Pokémon vivos de tu bitácora como tu equipo activo. Es solo para organizarte, no afecta el resto del registro.</p>
+        <div class="team-slots" id="teamSlots"></div>
+      </div>
+      <div class="card">
+        <h3 class="sub-title">Elegir Pokémon (solo vivos)</h3>
+        <input type="text" id="teamSearch" placeholder="Buscar en tu bitácora..." style="width:100%;background:var(--bg-deep);border:1px solid var(--slot-light);color:var(--text);border-radius:2px;padding:8px 10px;font-size:13px;margin-bottom:12px;">
+        <div class="picker-list" id="teamPicker"></div>
+      </div>
+    </section>
+
+    <!-- RULETA PVP -->
+    <section id="view-ruletapvp" class="view">
+      <div class="card">
+        <h2 class="section-title">Ruleta PvP</h2>
+        <p style="margin-top:-8px">Girala cada vez que ganes un combate acordado contra tu compañero.</p>
+        <div class="wheel-area">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="pvpWheel"></div>
+          </div>
+          <div>
+            <div class="wheel-legend" id="pvpLegend"></div>
+            <button class="btn btn-primary" id="pvpSpinBtn" style="margin-top:14px">Gané un combate — girar</button>
+            <div class="result-box" id="pvpResultBox">Todavía no giraste.</div>
+          </div>
+        </div>
+        <h3 class="sub-title" style="margin-top:22px">Historial de premios</h3>
+        <table class="history-table" id="pvpHistoryTable"><thead><tr><th>Fecha</th><th>Premio</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- LOGIN DIARIO -->
+    <section id="view-diario" class="view">
+      <div class="card">
+        <h2 class="section-title">Login diario</h2>
+        <p style="margin-top:-8px">Un giro gratis por día. Se resetea todos los días a las 00:00 (hora de tu dispositivo).</p>
+        <div class="wheel-area">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="dailyWheel"></div>
+          </div>
+          <div>
+            <div class="wheel-legend" id="dailyLegend"></div>
+            <button class="btn btn-gold" id="dailySpinBtn" style="margin-top:14px">Girar ruleta diaria</button>
+            <div class="result-box" id="dailyResultBox">Todavía no giraste hoy.</div>
+            <div class="empty-hint" id="dailyCountdown" style="margin-top:8px"></div>
+          </div>
+        </div>
+        <h3 class="sub-title" style="margin-top:22px">Historial de premios</h3>
+        <table class="history-table" id="dailyHistoryTable"><thead><tr><th>Fecha</th><th>Premio</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- INVENTARIO -->
+    <section id="view-inventario" class="view">
+      <div class="card">
+        <h2 class="section-title">Inventario de tokens</h2>
+        <p style="margin-top:-8px">Usar un token lo gasta de inmediato. Confirmá antes de aplicarlo.</p>
+        <div class="token-grid" id="tokenGrid"></div>
+      </div>
+    </section>
+
+    <!-- LOGROS -->
+    <section id="view-logros" class="view">
+      <div class="card">
+        <h2 class="section-title">Logros</h2>
+        <p style="margin-top:-8px" id="badgeSummary"></p>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section id="view-perfil" class="view">
+      <div class="card">
+        <h2 class="section-title">Perfil</h2>
+        <div class="field-row">
+          <label for="nameInput">Nombre de entrenador</label>
+          <input id="nameInput" type="text" maxlength="24" placeholder="Tu nombre">
+        </div>
+        <button class="btn btn-sm" id="saveNameBtn">Guardar nombre</button>
+      </div>
+      <div class="card">
+        <h3 class="sub-title">Estadísticas (en vivo)</h3>
+        <div class="stat-grid" id="statGrid"></div>
+      </div>
+      <div class="card">
+        <h3 class="sub-title" style="color:#ff9c8f">Zona de peligro</h3>
+        <p style="margin-top:-8px">Borra toda la bitácora guardada en este navegador. No se puede deshacer.</p>
+        <button class="btn btn-danger" id="resetAllBtn">Reiniciar toda la bitácora</button>
+      </div>
+    </section>
+
+    <!-- RESUMEN -->
+    <section id="view-resumen" class="view">
+      <div class="card">
+        <h2 class="section-title">Resumen para compartir</h2>
+        <p style="margin-top:-8px">Una tarjeta con tu progreso, lista para descargar como imagen.</p>
+        <button class="btn btn-gold" id="downloadResumenBtn" style="margin-bottom:18px">Descargar resumen como imagen</button>
+        <div id="resumenCard">
+          <h2 id="rcName">Entrenador</h2>
+          <div class="rc-sub">Cobblemon Locke — un Pokémon por bioma</div>
+          <div class="rc-stats" id="rcStats"></div>
+          <div class="rc-badges" id="rcBadges"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATOS -->
+    <section id="view-datos" class="view">
+      <div class="card">
+        <h2 class="section-title">Exportar</h2>
+        <p style="margin-top:-8px">Descargá un archivo o generá un código para guardar tu progreso.</p>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="downloadJsonBtn">Descargar archivo .json</button>
+          <button class="btn btn-sm" id="genCodeBtn">Generar código de texto</button>
+        </div>
+        <textarea class="code-box" id="exportCodeBox" placeholder="El código aparece acá al presionar 'Generar código de texto'..." readonly style="margin-top:12px"></textarea>
+        <div class="btn-row"><button class="btn btn-sm" id="copyCodeBtn">Copiar código</button></div>
+      </div>
+      <div class="card">
+        <h2 class="section-title">Importar</h2>
+        <p style="margin-top:-8px">Esto reemplaza todo tu progreso actual por el que cargues. Hacé un export antes si no querés perder nada.</p>
+        <h3 class="sub-title">Desde archivo .json</h3>
+        <input type="file" id="uploadJsonInput" accept="application/json">
+        <h3 class="sub-title" style="margin-top:18px">Desde código de texto</h3>
+        <textarea class="code-box" id="importCodeBox" placeholder="Pegá acá el código exportado..."></textarea>
+        <div class="btn-row"><button class="btn btn-sm" id="loadCodeBtn">Cargar código</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast-root"></div>
+<div id="modal-root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ================= DATA ================= */
+  var BIOMES = [
+    {g:"Océanos", items:[
+      ["ocean","Océano"],["deep_ocean","Océano Profundo"],["warm_ocean","Océano Cálido"],
+      ["lukewarm_ocean","Océano Templado"],["deep_lukewarm_ocean","Océano Templado Profundo"],
+      ["cold_ocean","Océano Frío"],["deep_cold_ocean","Océano Frío Profundo"],
+      ["frozen_ocean","Océano Congelado"],["deep_frozen_ocean","Océano Congelado Profundo"]
+    ]},
+    {g:"Costas y ríos", items:[
+      ["beach","Playa"],["snowy_beach","Playa Nevada"],["stony_shore","Costa Rocosa"],
+      ["river","Río"],["frozen_river","Río Congelado"]
+    ]},
+    {g:"Llanuras y sabanas", items:[
+      ["plains","Llanura"],["sunflower_plains","Llanura de Girasoles"],["desert","Desierto"],
+      ["savanna","Sabana"],["savanna_plateau","Meseta de Sabana"],["windswept_savanna","Sabana Azotada por el Viento"]
+    ]},
+    {g:"Bosques", items:[
+      ["forest","Bosque"],["flower_forest","Bosque de Flores"],["birch_forest","Bosque de Abedules"],
+      ["old_growth_birch_forest","Bosque Antiguo de Abedules"],["dark_forest","Bosque Oscuro"],
+      ["taiga","Taiga"],["old_growth_pine_taiga","Taiga Antigua de Pinos"],
+      ["old_growth_spruce_taiga","Taiga Antigua de Píceas"],["snowy_taiga","Taiga Nevada"]
+    ]},
+    {g:"Selvas", items:[
+      ["jungle","Selva"],["sparse_jungle","Selva Dispersa"],["bamboo_jungle","Selva de Bambú"]
+    ]},
+    {g:"Pantanos", items:[
+      ["swamp","Pantano"],["mangrove_swamp","Pantano de Manglares"]
+    ]},
+    {g:"Badlands", items:[
+      ["badlands","Badlands"],["eroded_badlands","Badlands Erosionados"],["wooded_badlands","Badlands Boscosos"]
+    ]},
+    {g:"Montañas", items:[
+      ["windswept_hills","Colinas Azotadas por el Viento"],["windswept_gravelly_hills","Colinas Pedregosas Azotadas por el Viento"],
+      ["windswept_forest","Bosque Azotado por el Viento"],["meadow","Pradera"],["grove","Arboleda Nevada"],
+      ["snowy_slopes","Laderas Nevadas"],["jagged_peaks","Picos Escarpados"],["frozen_peaks","Picos Congelados"],
+      ["stony_peaks","Picos Rocosos"]
+    ]},
+    {g:"Nieve", items:[
+      ["snowy_plains","Llanura Nevada"],["ice_spikes","Picos de Hielo"]
+    ]},
+    {g:"Cuevas", items:[
+      ["dripstone_caves","Cuevas de Espeleotemas"],["lush_caves","Cuevas Exuberantes"],["deep_dark","Deep Dark"]
+    ]},
+    {g:"Especiales", items:[
+      ["mushroom_fields","Campos de Setas"],["the_void","El Vacío"]
+    ]},
+    {g:"Nether", items:[
+      ["nether_wastes","Yermo del Nether"],["crimson_forest","Bosque Carmesí"],["warped_forest","Bosque Distorsionado"],
+      ["soul_sand_valley","Valle de Arena de Almas"],["basalt_deltas","Deltas de Basalto"]
+    ]},
+    {g:"El End", items:[
+      ["the_end","El End"],["end_highlands","Tierras Altas del End"],["end_midlands","Tierras Medias del End"],
+      ["end_barrens","Páramos del End"],["small_end_islands","Pequeñas Islas del End"]
+    ]}
+  ];
+  var BIOME_TOTAL = BIOMES.reduce(function(a,g){ return a+g.items.length; },0);
+  var BIOME_NAME_BY_ID = {};
+  BIOMES.forEach(function(g){ g.items.forEach(function(it){ BIOME_NAME_BY_ID[it[0]] = it[1]; }); });
+
+  var RULES = [
+    "Si un Pokémon se debilita, va a la PC en una caja específica para eso.",
+    "Solo podés capturar UN Pokémon por bioma (los biomas repetidos no cuentan de nuevo). Podés elegir el que quieras entre los que spawneen a tu alrededor.",
+    "Prohibido criar por defecto.",
+    "Podés capturar shinys sin restricciones.",
+    "Prohibido capturar dominantes por defecto.",
+    "Prohibido capturar legendarios por defecto.",
+    "Motes obligatorios.",
+    "Sin objetos en combate; solo se pueden usar fuera de combate.",
+    "Vas a terminar con alrededor de 60 Pokémon.",
+    "Cada día tenés una ruleta diaria que entrega tokens de Crianza, Dominante o Legendario.",
+    "Cada cierto tiempo (a discusión de los jugadores) se arma un combate PvP; quien gana tira la ruleta de premios."
+  ];
+
+  var EXTRA_CATS = [
+    {key:"otros", label:"Otros"},
+    {key:"shinys", label:"Shinys"},
+    {key:"dominantes", label:"Dominantes"},
+    {key:"legendarios", label:"Legendarios"}
+  ];
+
+  var TOKEN_DEFS = [
+    {key:"crianza", label:"Token de Crianza", desc:"Permite criar una vez, saltando la prohibición de crianza."},
+    {key:"dominante", label:"Token de Dominante", desc:"Permite capturar un Pokémon dominante sin restricción."},
+    {key:"legendario", label:"Token de Legendario", desc:"Permite capturar un Pokémon legendario sin restricción."},
+    {key:"revivir", label:"Revivir Pokémon", desc:"Revive a un Pokémon debilitado de tu caja de bajas."},
+    {key:"intentoExtra", label:"Intento extra de bioma", desc:"Un intento extra para (re)capturar en un bioma a tu elección."},
+    {key:"capsulaHabilidad", label:"Cápsula de Habilidad", desc:"Cambia la habilidad de un Pokémon por otra de su set."},
+    {key:"masterBall", label:"Master Ball", desc:"Captura garantizada, sin depender de la Poké Ball usada."},
+    {key:"intercambio", label:"Token de Intercambio", desc:"Habilita un trade puntual entre vos y tu compañero, fuera de las reglas normales."},
+    {key:"comodin", label:"Token Comodín", desc:"Capturá cualquier Pokémon sin importar el bioma en el que estás."}
+  ];
+
+  var DAILY_SEGMENTS = [
+    {reward:"Token de Crianza", tokenKey:"crianza", weight:55, color:"var(--green)"},
+    {reward:"Token de Dominante", tokenKey:"dominante", weight:30, color:"var(--purple)"},
+    {reward:"Token de Legendario", tokenKey:"legendario", weight:15, color:"var(--gold)"}
+  ];
+  var PVP_SEGMENTS = [
+    {reward:"Token de Crianza", tokenKey:"crianza", weight:16, color:"var(--green)"},
+    {reward:"Intento extra de bioma", tokenKey:"intentoExtra", weight:16, color:"var(--blue)"},
+    {reward:"Cápsula de Habilidad", tokenKey:"capsulaHabilidad", weight:14, color:"#7a8f9e"},
+    {reward:"Token de Dominante", tokenKey:"dominante", weight:13, color:"var(--purple)"},
+    {reward:"Revivir Pokémon", tokenKey:"revivir", weight:13, color:"#e07a5f"},
+    {reward:"Token de Intercambio", tokenKey:"intercambio", weight:10, color:"#5aa0a0"},
+    {reward:"Token Comodín", tokenKey:"comodin", weight:10, color:"#b0855a"},
+    {reward:"Master Ball", tokenKey:"masterBall", weight:8, color:"var(--gold)"}
+  ];
+
+  var STORAGE_KEY = "cobblemonLockeSave_v1";
+
+  /* ================= STATE ================= */
+  function defaultState(){
+    var biomes = {};
+    BIOMES.forEach(function(g){ g.items.forEach(function(it){ biomes[it[0]] = {pokemon:"", nickname:"", status:"vivo"}; }); });
+    return {
+      playerName: "Entrenador",
+      createdAt: todayStr(),
+      biomes: biomes,
+      extras: {otros:[], shinys:[], dominantes:[], legendarios:[]},
+      tokens: {crianza:0, dominante:0, legendario:0, revivir:0, intentoExtra:0, capsulaHabilidad:0, masterBall:0, intercambio:0, comodin:0},
+      dailyLogin: {lastClaim:null, history:[]},
+      pvpRoulette: {history:[]},
+      team: []
+    };
+  }
+
+  var state = loadState();
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      return mergeWithDefaults(parsed);
+    }catch(e){
+      console.error("No se pudo cargar el guardado, se usa uno nuevo.", e);
+      return defaultState();
+    }
+  }
+
+  function mergeWithDefaults(parsed){
+    var base = defaultState();
+    if(!parsed || typeof parsed !== "object") return base;
+    base.playerName = typeof parsed.playerName === "string" ? parsed.playerName : base.playerName;
+    base.createdAt = parsed.createdAt || base.createdAt;
+    if(parsed.biomes){
+      Object.keys(base.biomes).forEach(function(id){
+        if(parsed.biomes[id]){
+          base.biomes[id] = {
+            pokemon: parsed.biomes[id].pokemon || "",
+            nickname: parsed.biomes[id].nickname || "",
+            status: parsed.biomes[id].status === "muerto" ? "muerto" : "vivo"
+          };
+        }
+      });
+    }
+    if(parsed.extras){
+      EXTRA_CATS.forEach(function(c){
+        if(Array.isArray(parsed.extras[c.key])){
+          base.extras[c.key] = parsed.extras[c.key].map(function(row){
+            return {
+              id: row.id || uid(),
+              pokemon: row.pokemon || "",
+              nickname: row.nickname || "",
+              status: row.status === "muerto" ? "muerto" : "vivo"
+            };
+          });
+        }
+      });
+    }
+    if(parsed.tokens){
+      Object.keys(base.tokens).forEach(function(k){
+        base.tokens[k] = Number.isFinite(parsed.tokens[k]) ? parsed.tokens[k] : 0;
+      });
+    }
+    if(parsed.dailyLogin){
+      base.dailyLogin.lastClaim = parsed.dailyLogin.lastClaim || null;
+      base.dailyLogin.history = Array.isArray(parsed.dailyLogin.history) ? parsed.dailyLogin.history : [];
+    }
+    if(parsed.pvpRoulette){
+      base.pvpRoulette.history = Array.isArray(parsed.pvpRoulette.history) ? parsed.pvpRoulette.history : [];
+    }
+    if(Array.isArray(parsed.team)){
+      base.team = parsed.team.filter(function(k){ return typeof k === "string"; });
+    }
+    return base;
+  }
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function fmtDate(iso){
+    if(!iso) return "";
+    var p = iso.split("-");
+    return p[2]+"/"+p[1]+"/"+p[0];
+  }
+
+  /* ================= TOAST / MODAL ================= */
+  function toast(msg, isErr){
+    var root = document.getElementById("toast-root");
+    var el = document.createElement("div");
+    el.className = "toast" + (isErr ? " err" : "");
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 3200);
+  }
+
+  function confirmModal(title, message){
+    return new Promise(function(resolve){
+      var root = document.getElementById("modal-root");
+      var overlay = document.createElement("div");
+      overlay.className = "modal-overlay";
+      overlay.innerHTML =
+        '<div class="modal-box">' +
+          '<h4>' + escapeHtml(title) + '</h4>' +
+          '<p>' + escapeHtml(message) + '</p>' +
+          '<div class="modal-actions">' +
+            '<button class="btn btn-sm" data-act="cancel">Cancelar</button>' +
+            '<button class="btn btn-primary btn-sm" data-act="ok">Confirmar</button>' +
+          '</div>' +
+        '</div>';
+      root.appendChild(overlay);
+      overlay.addEventListener("click", function(e){
+        if(e.target === overlay){ cleanup(false); }
+        var act = e.target.getAttribute("data-act");
+        if(act === "ok") cleanup(true);
+        if(act === "cancel") cleanup(false);
+      });
+      function cleanup(result){ overlay.remove(); resolve(result); }
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ================= NAV ================= */
+  document.querySelectorAll(".nav-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".nav-btn").forEach(function(b){ b.classList.remove("active"); });
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+      if(btn.dataset.view === "equipo") renderTeam();
+      if(btn.dataset.view === "logros") renderAchievements();
+      if(btn.dataset.view === "resumen") renderResumen();
+      if(btn.dataset.view === "perfil") renderProfile();
+    });
+  });
+
+  /* ================= REGLAS ================= */
+  function renderRules(){
+    var ul = document.getElementById("rulesList");
+    ul.innerHTML = RULES.map(function(r, i){
+      return '<li><span class="num">' + String(i+1).padStart(2,"0") + '</span><span>' + escapeHtml(r) + '</span></li>';
+    }).join("");
+  }
+
+  /* ================= BIOMAS ================= */
+  function renderBiomeGroups(){
+    var wrap = document.getElementById("biomeGroups");
+    wrap.innerHTML = BIOMES.map(function(group){
+      var slots = group.items.map(function(it){
+        var id = it[0], name = it[1];
+        var data = state.biomes[id] || {pokemon:"",nickname:"",status:"vivo"};
+        var stCls = data.pokemon.trim() ? (data.status === "muerto" ? "is-muerto" : "is-vivo") : "";
+        return (
+          '<div class="slot ' + stCls + '" data-biome="' + id + '">' +
+            '<div class="slot-label">' + escapeHtml(name) + '</div>' +
+            '<input type="text" class="f-pokemon" placeholder="Especie capturada" value="' + escapeHtml(data.pokemon) + '">' +
+            '<input type="text" class="f-nickname" placeholder="Mote" value="' + escapeHtml(data.nickname) + '">' +
+            '<select class="f-status">' +
+              '<option value="vivo"' + (data.status !== "muerto" ? " selected":"") + '>Vivo</option>' +
+              '<option value="muerto"' + (data.status === "muerto" ? " selected":"") + '>Debilitado</option>' +
+            '</select>' +
+          '</div>'
+        );
+      }).join("");
+      return (
+        '<div class="group-block">' +
+          '<div class="group-heading">' + escapeHtml(group.g) + '</div>' +
+          '<div class="slot-grid">' + slots + '</div>' +
+        '</div>'
+      );
+    }).join("");
+    updateBiomeProgress();
+  }
+
+  function updateBiomeProgress(){
+    var filled = Object.values(state.biomes).filter(function(b){ return b.pokemon.trim(); }).length;
+    document.getElementById("biomeProgressLabel").textContent = filled + " / " + BIOME_TOTAL + " biomas";
+    document.getElementById("biomeBarFill").style.width = Math.round((filled/BIOME_TOTAL)*100) + "%";
+  }
+
+  document.getElementById("biomeGroups").addEventListener("input", function(e){
+    var slot = e.target.closest(".slot");
+    if(!slot) return;
+    var id = slot.dataset.biome;
+    var pokemon = slot.querySelector(".f-pokemon").value;
+    var nickname = slot.querySelector(".f-nickname").value;
+    var status = slot.querySelector(".f-status").value;
+    state.biomes[id] = {pokemon: pokemon, nickname: nickname, status: status};
+    slot.classList.remove("is-vivo","is-muerto");
+    if(pokemon.trim()) slot.classList.add(status === "muerto" ? "is-muerto" : "is-vivo");
+    saveState();
+    updateBiomeProgress();
+    if(document.getElementById("view-perfil").classList.contains("active")) renderProfile();
+    updateChips();
+  });
+  document.getElementById("biomeGroups").addEventListener("change", function(e){
+    if(e.target.classList.contains("f-status")){
+      var slot = e.target.closest(".slot");
+      var id = slot.dataset.biome;
+      state.biomes[id].status = e.target.value;
+      slot.classList.remove("is-vivo","is-muerto");
+      if(state.biomes[id].pokemon.trim()) slot.classList.add(e.target.value === "muerto" ? "is-muerto" : "is-vivo");
+      saveState();
+      updateChips();
+    }
+  });
+
+  /* ---- Extras (otros / shinys / dominantes / legendarios) ---- */
+  function renderExtras(){
+    var wrap = document.getElementById("extrasWrap");
+    wrap.innerHTML = EXTRA_CATS.map(function(cat){
+      return (
+        '<div class="extra-cat" data-cat="' + cat.key + '">' +
+          '<h4>' + cat.label + ' <button class="add-btn" data-add="' + cat.key + '">+ agregar</button></h4>' +
+          '<div class="extra-rows"></div>' +
+        '</div>'
+      );
+    }).join("");
+    EXTRA_CATS.forEach(function(cat){ renderExtraRows(cat.key); });
+  }
+
+  function renderExtraRows(catKey){
+    var container = document.querySelector('.extra-cat[data-cat="' + catKey + '"] .extra-rows');
+    var rows = state.extras[catKey];
+    if(!rows.length){
+      container.innerHTML = '<div class="empty-hint">Todavía no agregaste ninguno.</div>';
+      return;
+    }
+    container.innerHTML = rows.map(function(row){
+      return (
+        '<div class="extra-row" data-id="' + row.id + '">' +
+          '<input type="text" class="ef-pokemon" placeholder="Especie" value="' + escapeHtml(row.pokemon) + '">' +
+          '<input type="text" class="ef-nickname" placeholder="Mote" value="' + escapeHtml(row.nickname) + '">' +
+          '<select class="ef-status">' +
+            '<option value="vivo"' + (row.status !== "muerto" ? " selected":"") + '>Vivo</option>' +
+            '<option value="muerto"' + (row.status === "muerto" ? " selected":"") + '>Debilitado</option>' +
+          '</select>' +
+          '<button class="del-btn" title="Eliminar">✕</button>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  document.getElementById("extrasWrap").addEventListener("click", function(e){
+    if(e.target.matches("[data-add]")){
+      var catKey = e.target.getAttribute("data-add");
+      state.extras[catKey].push({id: uid(), pokemon:"", nickname:"", status:"vivo"});
+      saveState();
+      renderExtraRows(catKey);
+      updateChips();
+    }
+    if(e.target.classList.contains("del-btn")){
+      var rowEl = e.target.closest(".extra-row");
+      var catEl = e.target.closest(".extra-cat");
+      var catKey2 = catEl.dataset.cat;
+      var id = rowEl.dataset.id;
+      confirmModal("Eliminar registro", "¿Seguro que querés eliminar esta captura de la lista? No se puede deshacer.").then(function(ok){
+        if(!ok) return;
+        state.extras[catKey2] = state.extras[catKey2].filter(function(r){ return r.id !== id; });
+        saveState();
+        renderExtraRows(catKey2);
+        updateChips();
+        if(document.getElementById("view-perfil").classList.contains("active")) renderProfile();
+      });
+    }
+  });
+  document.getElementById("extrasWrap").addEventListener("input", function(e){
+    var rowEl = e.target.closest(".extra-row");
+    if(!rowEl) return;
+    var catEl = e.target.closest(".extra-cat");
+    var catKey = catEl.dataset.cat;
+    var id = rowEl.dataset.id;
+    var row = state.extras[catKey].find(function(r){ return r.id === id; });
+    if(!row) return;
+    row.pokemon = rowEl.querySelector(".ef-pokemon").value;
+    row.nickname = rowEl.querySelector(".ef-nickname").value;
+    row.status = rowEl.querySelector(".ef-status").value;
+    saveState();
+    updateChips();
+  });
+  document.getElementById("extrasWrap").addEventListener("change", function(e){
+    if(e.target.classList.contains("ef-status")){
+      var rowEl = e.target.closest(".extra-row");
+      var catEl = e.target.closest(".extra-cat");
+      var row = state.extras[catEl.dataset.cat].find(function(r){ return r.id === rowEl.dataset.id; });
+      if(row){ row.status = e.target.value; saveState(); updateChips(); }
+    }
+  });
+
+  /* ================= BÚSQUEDA / FILTRO DE BIOMAS ================= */
+  function applyBiomeFilter(){
+    var q = (document.getElementById("biomeSearch").value || "").trim().toLowerCase();
+    var statusFilter = document.getElementById("biomeStatusFilter").value;
+    document.querySelectorAll("#biomeGroups .group-block").forEach(function(groupBlock){
+      var anyVisible = false;
+      groupBlock.querySelectorAll(".slot").forEach(function(slot){
+        var id = slot.dataset.biome;
+        var data = state.biomes[id];
+        var name = (BIOME_NAME_BY_ID[id] || "").toLowerCase();
+        var matchesText = !q || name.indexOf(q) !== -1 || data.pokemon.toLowerCase().indexOf(q) !== -1 || data.nickname.toLowerCase().indexOf(q) !== -1;
+        var matchesStatus = true;
+        if(statusFilter === "filled") matchesStatus = !!data.pokemon.trim();
+        else if(statusFilter === "empty") matchesStatus = !data.pokemon.trim();
+        else if(statusFilter === "vivo") matchesStatus = data.pokemon.trim() && data.status !== "muerto";
+        else if(statusFilter === "muerto") matchesStatus = data.pokemon.trim() && data.status === "muerto";
+        var show = matchesText && matchesStatus;
+        slot.classList.toggle("hidden-by-filter", !show);
+        if(show) anyVisible = true;
+      });
+      groupBlock.classList.toggle("hidden-by-filter", !anyVisible);
+    });
+  }
+  document.getElementById("biomeSearch").addEventListener("input", applyBiomeFilter);
+  document.getElementById("biomeStatusFilter").addEventListener("change", applyBiomeFilter);
+
+  /* ================= EQUIPO ACTUAL ================= */
+  function getAllCapturedEntries(){
+    var list = [];
+    Object.keys(state.biomes).forEach(function(id){
+      var data = state.biomes[id];
+      if(data.pokemon.trim()){
+        list.push({
+          key: "biome:" + id,
+          species: data.pokemon,
+          nickname: data.nickname,
+          status: data.status,
+          origin: BIOME_NAME_BY_ID[id] || id
+        });
+      }
+    });
+    EXTRA_CATS.forEach(function(cat){
+      state.extras[cat.key].forEach(function(row){
+        if(row.pokemon.trim()){
+          list.push({
+            key: "extra:" + cat.key + ":" + row.id,
+            species: row.pokemon,
+            nickname: row.nickname,
+            status: row.status,
+            origin: cat.label
+          });
+        }
+      });
+    });
+    return list;
+  }
+
+  function cleanTeam(){
+    var validKeys = getAllCapturedEntries().filter(function(e){ return e.status !== "muerto"; }).map(function(e){ return e.key; });
+    var before = state.team.length;
+    state.team = state.team.filter(function(k){ return validKeys.indexOf(k) !== -1; });
+    if(state.team.length !== before) saveState();
+  }
+
+  function renderTeam(){
+    cleanTeam();
+    var all = getAllCapturedEntries();
+    var byKey = {};
+    all.forEach(function(e){ byKey[e.key] = e; });
+
+    var slotsEl = document.getElementById("teamSlots");
+    var slotsHtml = "";
+    for(var i=0;i<6;i++){
+      var key = state.team[i];
+      var e = key ? byKey[key] : null;
+      if(e){
+        slotsHtml += '<div class="team-slot" data-key="' + e.key + '">' +
+          '<button class="ts-remove" title="Quitar del equipo">✕</button>' +
+          '<div class="ts-species">' + escapeHtml(e.species) + (e.nickname ? ' "' + escapeHtml(e.nickname) + '"' : '') + '</div>' +
+          '<div class="ts-origin">' + escapeHtml(e.origin) + '</div>' +
+        '</div>';
+      }else{
+        slotsHtml += '<div class="team-slot empty">Espacio libre</div>';
+      }
+    }
+    slotsEl.innerHTML = slotsHtml;
+
+    renderTeamPicker();
+  }
+
+  function renderTeamPicker(){
+    var q = (document.getElementById("teamSearch").value || "").trim().toLowerCase();
+    var all = getAllCapturedEntries().filter(function(e){ return e.status !== "muerto"; });
+    if(q){
+      all = all.filter(function(e){
+        return e.species.toLowerCase().indexOf(q) !== -1 ||
+               (e.nickname||"").toLowerCase().indexOf(q) !== -1 ||
+               e.origin.toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    var picker = document.getElementById("teamPicker");
+    if(!all.length){
+      picker.innerHTML = '<div class="empty-hint">Todavía no tenés Pokémon vivos capturados.</div>';
+      return;
+    }
+    picker.innerHTML = all.map(function(e){
+      var inTeam = state.team.indexOf(e.key) !== -1;
+      return '<div class="picker-row' + (inTeam ? ' in-team' : '') + '" data-key="' + e.key + '">' +
+        '<div class="pr-info"><span>' + escapeHtml(e.species) + (e.nickname ? ' "' + escapeHtml(e.nickname) + '"' : '') + '</span>' +
+        '<span class="pr-origin">' + escapeHtml(e.origin) + '</span></div>' +
+        '<button class="btn btn-sm" data-toggle="' + e.key + '">' + (inTeam ? "Quitar" : "Agregar") + '</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  document.getElementById("teamSlots").addEventListener("click", function(e){
+    if(e.target.classList.contains("ts-remove")){
+      var slot = e.target.closest(".team-slot");
+      var key = slot.dataset.key;
+      state.team = state.team.filter(function(k){ return k !== key; });
+      saveState();
+      renderTeam();
+    }
+  });
+  document.getElementById("teamPicker").addEventListener("click", function(e){
+    var key = e.target.getAttribute("data-toggle");
+    if(!key) return;
+    var idx = state.team.indexOf(key);
+    if(idx !== -1){
+      state.team.splice(idx,1);
+    }else{
+      if(state.team.length >= 6){ toast("Tu equipo ya tiene 6 Pokémon. Quitá uno primero.", true); return; }
+      state.team.push(key);
+    }
+    saveState();
+    renderTeam();
+  });
+  document.getElementById("teamSearch").addEventListener("input", renderTeamPicker);
+
+  /* ================= LOGROS ================= */
+  var ACHIEVEMENTS = [
+    {id:"nether", icon:"🔥", name:"Explorador del Nether", desc:"Capturaste en los 5 biomas del Nether.",
+      check: function(s,st){ return ["nether_wastes","crimson_forest","warped_forest","soul_sand_valley","basalt_deltas"].every(function(id){ return st.biomes[id].pokemon.trim(); }); }},
+    {id:"end", icon:"🌌", name:"Viajero del End", desc:"Capturaste en los 5 biomas del End.",
+      check: function(s,st){ return ["the_end","end_highlands","end_midlands","end_barrens","small_end_islands"].every(function(id){ return st.biomes[id].pokemon.trim(); }); }},
+    {id:"quarter", icon:"🧭", name:"Primeros pasos", desc:"Completaste 15 biomas o más.",
+      check: function(s){ return s.biomasCompletados >= 15; }},
+    {id:"half", icon:"🗺️", name:"Mitad del camino", desc:"Completaste 30 biomas o más.",
+      check: function(s){ return s.biomasCompletados >= 30; }},
+    {id:"full", icon:"🏆", name:"Bitácora completa", desc:"Capturaste en los " + BIOME_TOTAL + " biomas.",
+      check: function(s){ return s.biomasCompletados >= BIOME_TOTAL; }},
+    {id:"sixty", icon:"📖", name:"Equipo de toda una vida", desc:"Llegaste a 60 Pokémon capturados en total.",
+      check: function(s){ return s.capturados >= 60; }},
+    {id:"shiny3", icon:"✨", name:"Cazador brillante", desc:"Capturaste 3 shinys o más.",
+      check: function(s){ return s.shinys >= 3; }},
+    {id:"dominant1", icon:"💪", name:"Domador", desc:"Capturaste tu primer dominante.",
+      check: function(s){ return s.dominantes >= 1; }},
+    {id:"legend1", icon:"👑", name:"Leyenda viva", desc:"Capturaste tu primer legendario.",
+      check: function(s){ return s.legendarios >= 1; }},
+    {id:"streak7", icon:"🔥", name:"Semana perfecta", desc:"Racha de 7 días seguidos en el login diario.",
+      check: function(s){ return s.racha >= 7; }},
+    {id:"noloss", icon:"🛡️", name:"Sin bajas", desc:"10 capturas o más y ninguna debilitada.",
+      check: function(s){ return s.capturados >= 10 && s.muertos === 0; }},
+    {id:"survivor", icon:"💀", name:"Superviviente", desc:"Perdiste 10 Pokémon o más en el camino.",
+      check: function(s){ return s.muertos >= 10; }},
+    {id:"pvpwins5", icon:"⚔️", name:"Duelista", desc:"Ganaste 5 combates PvP o más.",
+      check: function(s,st){ return st.pvpRoulette.history.length >= 5; }},
+    {id:"fullteam", icon:"🧩", name:"Equipo completo", desc:"Armaste un equipo activo de 6 Pokémon.",
+      check: function(s,st){ return st.team.length >= 6; }}
+  ];
+
+  function getUnlockedAchievements(){
+    var s = computeStats();
+    return ACHIEVEMENTS.filter(function(a){ return a.check(s, state); });
+  }
+
+  function renderAchievements(){
+    var unlocked = getUnlockedAchievements().map(function(a){ return a.id; });
+    document.getElementById("badgeSummary").textContent = unlocked.length + " / " + ACHIEVEMENTS.length + " logros desbloqueados";
+    document.getElementById("badgeGrid").innerHTML = ACHIEVEMENTS.map(function(a){
+      var isUnlocked = unlocked.indexOf(a.id) !== -1;
+      return '<div class="badge-card' + (isUnlocked ? ' unlocked' : '') + '">' +
+        '<div class="b-icon">' + a.icon + '</div>' +
+        '<div class="b-name">' + escapeHtml(a.name) + '</div>' +
+        '<div class="b-desc">' + escapeHtml(a.desc) + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  /* ================= RESUMEN EXPORTABLE ================= */
+  function renderResumen(){
+    var s = computeStats();
+    document.getElementById("rcName").textContent = state.playerName;
+    var stats = [
+      [s.capturados, "Capturados"], [s.biomasCompletados + "/" + BIOME_TOTAL, "Biomas"],
+      [s.vivos, "Vivos"], [s.muertos, "Debilitados"],
+      [s.shinys, "Shinys"], [s.diasLogueados, "Días jugados"]
+    ];
+    document.getElementById("rcStats").innerHTML = stats.map(function(b){
+      return '<div class="rc-stat"><div class="v">' + b[0] + '</div><div class="l">' + b[1] + '</div></div>';
+    }).join("");
+    var unlocked = getUnlockedAchievements();
+    document.getElementById("rcBadges").innerHTML = unlocked.length
+      ? unlocked.map(function(a){ return '<span class="rc-badge">' + a.icon + ' ' + escapeHtml(a.name) + '</span>'; }).join("")
+      : '<span class="rc-badge">Todavía sin logros</span>';
+  }
+
+  document.getElementById("downloadResumenBtn").addEventListener("click", function(){
+    if(typeof html2canvas === "undefined"){
+      toast("No se pudo cargar el generador de imagen (revisá tu conexión a internet).", true);
+      return;
+    }
+    var target = document.getElementById("resumenCard");
+    html2canvas(target, {backgroundColor: "#14171b", scale: 2}).then(function(canvas){
+      var link = document.createElement("a");
+      link.download = "cobblemon-locke-resumen-" + (state.playerName||"save").replace(/[^a-z0-9]/gi,"_") + ".png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      toast("Resumen descargado como imagen.");
+    }).catch(function(){
+      toast("No se pudo generar la imagen.", true);
+    });
+  });
+
+  /* ================= WHEELS ================= */
+  function buildWheel(containerEl, legendEl, segments){
+    var total = segments.reduce(function(a,s){ return a+s.weight; },0);
+    var gradParts = [];
+    var acc = 0;
+    segments.forEach(function(seg){
+      var start = acc/total*360;
+      acc += seg.weight;
+      var end = acc/total*360;
+      gradParts.push(seg.color + " " + start.toFixed(2) + "deg " + end.toFixed(2) + "deg");
+      seg._start = start; seg._end = end;
+    });
+    containerEl.style.background = "conic-gradient(" + gradParts.join(",") + ")";
+    legendEl.innerHTML = segments.map(function(s){
+      return '<div class="leg-item"><span class="leg-dot" style="background:' + s.color + '"></span>' + escapeHtml(s.reward) + '</div>';
+    }).join("");
+  }
+
+  function pickWeighted(segments){
+    var total = segments.reduce(function(a,s){ return a+s.weight; },0);
+    var r = Math.random()*total;
+    var acc = 0;
+    for(var i=0;i<segments.length;i++){
+      acc += segments[i].weight;
+      if(r <= acc) return segments[i];
+    }
+    return segments[segments.length-1];
+  }
+
+  var wheelRotations = { pvp: 0, daily: 0 };
+
+  function spinWheel(kind, containerEl, segments, onDone){
+    var seg = pickWeighted(segments);
+    var localTarget = seg._start + (seg._end - seg._start) * (0.15 + Math.random()*0.7);
+    var R = (360 - localTarget + 360) % 360;
+    var current = wheelRotations[kind];
+    var currentMod = ((current % 360) + 360) % 360;
+    var delta = (R - currentMod + 360) % 360;
+    var newRotation = current + 5*360 + delta;
+    wheelRotations[kind] = newRotation;
+    containerEl.style.transform = "rotate(" + newRotation + "deg)";
+    setTimeout(function(){ onDone(seg); }, 3650);
+  }
+
+  buildWheel(document.getElementById("pvpWheel"), document.getElementById("pvpLegend"), PVP_SEGMENTS);
+  buildWheel(document.getElementById("dailyWheel"), document.getElementById("dailyLegend"), DAILY_SEGMENTS);
+
+  document.getElementById("pvpSpinBtn").addEventListener("click", function(){
+    var btn = this;
+    btn.disabled = true;
+    document.getElementById("pvpResultBox").textContent = "Girando...";
+    document.getElementById("pvpResultBox").classList.remove("won");
+    spinWheel("pvp", document.getElementById("pvpWheel"), PVP_SEGMENTS, function(seg){
+      state.tokens[seg.tokenKey] = (state.tokens[seg.tokenKey]||0) + 1;
+      state.pvpRoulette.history.unshift({date: todayStr(), reward: seg.reward});
+      saveState();
+      document.getElementById("pvpResultBox").textContent = "🎉 Premio: " + seg.reward;
+      document.getElementById("pvpResultBox").classList.add("won");
+      renderPvpHistory();
+      renderInventory();
+      updateChips();
+      btn.disabled = false;
+      toast("Ganaste: " + seg.reward);
+    });
+  });
+
+  document.getElementById("dailySpinBtn").addEventListener("click", function(){
+    if(state.dailyLogin.lastClaim === todayStr()){ return; }
+    var btn = this;
+    btn.disabled = true;
+    document.getElementById("dailyResultBox").textContent = "Girando...";
+    document.getElementById("dailyResultBox").classList.remove("won");
+    spinWheel("daily", document.getElementById("dailyWheel"), DAILY_SEGMENTS, function(seg){
+      state.tokens[seg.tokenKey] = (state.tokens[seg.tokenKey]||0) + 1;
+      state.dailyLogin.lastClaim = todayStr();
+      state.dailyLogin.history.unshift({date: todayStr(), reward: seg.reward});
+      saveState();
+      document.getElementById("dailyResultBox").textContent = "🎉 Premio: " + seg.reward;
+      document.getElementById("dailyResultBox").classList.add("won");
+      renderDailyHistory();
+      renderInventory();
+      updateDailyButtonState();
+      updateChips();
+      if(document.getElementById("view-perfil").classList.contains("active")) renderProfile();
+      toast("Ganaste: " + seg.reward);
+    });
+  });
+
+  function updateDailyButtonState(){
+    var claimedToday = state.dailyLogin.lastClaim === todayStr();
+    var btn = document.getElementById("dailySpinBtn");
+    btn.disabled = claimedToday;
+    btn.textContent = claimedToday ? "Ya reclamaste hoy" : "Girar ruleta diaria";
+    if(claimedToday){
+      document.getElementById("dailyResultBox").textContent = "Ya giraste hoy. Volvé mañana para otro premio.";
+    }
+    updateCountdown();
+  }
+  function updateCountdown(){
+    var now = new Date();
+    var next = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0,0,0);
+    var diff = next - now;
+    var h = Math.floor(diff/3600000);
+    var m = Math.floor((diff%3600000)/60000);
+    document.getElementById("dailyCountdown").textContent = "Se resetea en " + h + "h " + m + "min";
+  }
+  setInterval(updateCountdown, 30000);
+
+  function renderPvpHistory(){
+    var tbody = document.querySelector("#pvpHistoryTable tbody");
+    if(!state.pvpRoulette.history.length){
+      tbody.innerHTML = '<tr><td colspan="2" class="empty-hint">Sin premios todavía.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.pvpRoulette.history.map(function(h){
+      return "<tr><td>" + fmtDate(h.date) + "</td><td>" + escapeHtml(h.reward) + "</td></tr>";
+    }).join("");
+  }
+  function renderDailyHistory(){
+    var tbody = document.querySelector("#dailyHistoryTable tbody");
+    if(!state.dailyLogin.history.length){
+      tbody.innerHTML = '<tr><td colspan="2" class="empty-hint">Sin premios todavía.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.dailyLogin.history.map(function(h){
+      return "<tr><td>" + fmtDate(h.date) + "</td><td>" + escapeHtml(h.reward) + "</td></tr>";
+    }).join("");
+  }
+
+  /* ================= INVENTARIO ================= */
+  function renderInventory(){
+    var grid = document.getElementById("tokenGrid");
+    grid.innerHTML = TOKEN_DEFS.map(function(t){
+      var count = state.tokens[t.key] || 0;
+      return (
+        '<div class="token-card">' +
+          '<div class="t-name">' + t.label + '<span class="t-count">' + count + '</span></div>' +
+          '<div class="t-desc">' + t.desc + '</div>' +
+          '<button class="btn btn-sm" data-use="' + t.key + '" ' + (count<=0?"disabled":"") + '>Usar 1</button>' +
+        '</div>'
+      );
+    }).join("");
+  }
+  document.getElementById("tokenGrid").addEventListener("click", function(e){
+    var key = e.target.getAttribute("data-use");
+    if(!key) return;
+    var label = TOKEN_DEFS.find(function(t){ return t.key === key; }).label;
+    confirmModal("Usar " + label, "¿Confirmás que ya lo aplicaste en el juego? Se va a descontar 1 de tu inventario.").then(function(ok){
+      if(!ok) return;
+      if(state.tokens[key] > 0){
+        state.tokens[key] -= 1;
+        saveState();
+        renderInventory();
+        updateChips();
+        toast(label + " usado.");
+      }
+    });
+  });
+
+  /* ================= PERFIL ================= */
+  function computeStats(){
+    var biomeEntries = Object.values(state.biomes).filter(function(b){ return b.pokemon.trim(); });
+    var extraEntries = [];
+    EXTRA_CATS.forEach(function(c){ extraEntries = extraEntries.concat(state.extras[c.key].filter(function(r){ return r.pokemon.trim(); })); });
+    var all = biomeEntries.concat(extraEntries);
+    var muertos = all.filter(function(e){ return e.status === "muerto"; }).length;
+    var tokensTotal = Object.values(state.tokens).reduce(function(a,b){ return a+b; },0);
+    return {
+      capturados: all.length,
+      vivos: all.length - muertos,
+      muertos: muertos,
+      biomasCompletados: biomeEntries.length,
+      shinys: state.extras.shinys.filter(function(r){return r.pokemon.trim();}).length,
+      dominantes: state.extras.dominantes.filter(function(r){return r.pokemon.trim();}).length,
+      legendarios: state.extras.legendarios.filter(function(r){return r.pokemon.trim();}).length,
+      diasLogueados: state.dailyLogin.history.length,
+      tokensTotal: tokensTotal,
+      racha: computeStreak()
+    };
+  }
+  function computeStreak(){
+    var dates = Array.from(new Set(state.dailyLogin.history.map(function(h){ return h.date; }))).sort();
+    if(!dates.length) return 0;
+    var streak = 1;
+    for(var i=dates.length-1;i>0;i--){
+      var d1 = new Date(dates[i]);
+      var d2 = new Date(dates[i-1]);
+      var diffDays = Math.round((d1-d2)/86400000);
+      if(diffDays === 1) streak++; else break;
+    }
+    var last = dates[dates.length-1];
+    var today = todayStr();
+    var y = new Date(); y.setDate(y.getDate()-1);
+    var yStr = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+    if(last !== today && last !== yStr) streak = 0;
+    return streak;
+  }
+
+  function renderProfile(){
+    document.getElementById("nameInput").value = state.playerName;
+    var s = computeStats();
+    var boxes = [
+      [s.capturados, "Pokémon capturados"],
+      [s.vivos, "Vivos"],
+      [s.muertos, "Debilitados"],
+      [s.biomasCompletados + "/" + BIOME_TOTAL, "Biomas completados"],
+      [s.shinys, "Shinys"],
+      [s.dominantes, "Dominantes"],
+      [s.legendarios, "Legendarios"],
+      [s.diasLogueados, "Días logueados"],
+      [s.racha, "Racha actual (días)"],
+      [s.tokensTotal, "Tokens en inventario"]
+    ];
+    document.getElementById("statGrid").innerHTML = boxes.map(function(b){
+      return '<div class="stat-box"><div class="val">' + b[0] + '</div><div class="lab">' + b[1] + '</div></div>';
+    }).join("");
+  }
+
+  document.getElementById("saveNameBtn").addEventListener("click", function(){
+    var val = document.getElementById("nameInput").value.trim();
+    state.playerName = val || "Entrenador";
+    saveState();
+    document.getElementById("playerHeading").textContent = state.playerName;
+    toast("Nombre guardado.");
+  });
+
+  document.getElementById("resetAllBtn").addEventListener("click", function(){
+    confirmModal("Reiniciar toda la bitácora", "Esto borra TODOS tus biomas, capturas especiales, tokens e historial. No se puede deshacer. ¿Continuar?").then(function(ok){
+      if(!ok) return;
+      state = defaultState();
+      saveState();
+      fullRender();
+      toast("Bitácora reiniciada.");
+    });
+  });
+
+  /* ================= CHIPS ================= */
+  function updateChips(){
+    var s = computeStats();
+    document.getElementById("chipRow").innerHTML =
+      '<div class="chip">🎯 <b>' + s.capturados + '</b> capturados</div>' +
+      '<div class="chip">💚 <b>' + s.vivos + '</b> vivos</div>' +
+      '<div class="chip">💀 <b>' + s.muertos + '</b> debilitados</div>' +
+      '<div class="chip">🗺️ <b>' + s.biomasCompletados + '/' + BIOME_TOTAL + '</b> biomas</div>';
+  }
+
+  /* ================= EXPORT / IMPORT ================= */
+  document.getElementById("downloadJsonBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "cobblemon-locke-" + (state.playerName || "save").replace(/[^a-z0-9]/gi,"_") + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast("Archivo descargado.");
+  });
+
+  document.getElementById("genCodeBtn").addEventListener("click", function(){
+    try{
+      var code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      document.getElementById("exportCodeBox").value = code;
+      toast("Código generado.");
+    }catch(e){
+      toast("No se pudo generar el código.", true);
+    }
+  });
+  document.getElementById("copyCodeBtn").addEventListener("click", function(){
+    var box = document.getElementById("exportCodeBox");
+    if(!box.value){ toast("Primero generá el código.", true); return; }
+    box.select();
+    box.setSelectionRange(0, 99999);
+    try{
+      navigator.clipboard.writeText(box.value);
+      toast("Código copiado al portapapeles.");
+    }catch(e){
+      document.execCommand("copy");
+      toast("Código copiado.");
+    }
+  });
+
+  document.getElementById("uploadJsonInput").addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      confirmModal("Importar archivo", "Esto reemplaza tu progreso actual por el del archivo. ¿Continuar?").then(function(ok){
+        if(!ok){ e.target.value=""; return; }
+        try{
+          var parsed = JSON.parse(reader.result);
+          state = mergeWithDefaults(parsed);
+          saveState();
+          fullRender();
+          toast("Progreso importado desde archivo.");
+        }catch(err){
+          toast("El archivo no tiene un formato válido.", true);
+        }
+        e.target.value = "";
+      });
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("loadCodeBtn").addEventListener("click", function(){
+    var code = document.getElementById("importCodeBox").value.trim();
+    if(!code){ toast("Pegá un código primero.", true); return; }
+    confirmModal("Cargar código", "Esto reemplaza tu progreso actual por el del código pegado. ¿Continuar?").then(function(ok){
+      if(!ok) return;
+      try{
+        var json = decodeURIComponent(escape(atob(code)));
+        var parsed = JSON.parse(json);
+        state = mergeWithDefaults(parsed);
+        saveState();
+        fullRender();
+        toast("Progreso importado desde código.");
+      }catch(err){
+        toast("El código no es válido.", true);
+      }
+    });
+  });
+
+  /* ================= INIT ================= */
+  function fullRender(){
+    document.getElementById("playerHeading").textContent = state.playerName;
+    renderRules();
+    renderBiomeGroups();
+    renderExtras();
+    renderInventory();
+    renderPvpHistory();
+    renderDailyHistory();
+    updateDailyButtonState();
+    renderProfile();
+    renderTeam();
+    renderAchievements();
+    renderResumen();
+    updateChips();
+  }
+
+  fullRender();
+})();
+</script>
+</body>
+</html>
