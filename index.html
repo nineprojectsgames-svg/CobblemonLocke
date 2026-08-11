@@ -164,6 +164,10 @@
   .extras-wrap{ display:grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap:16px; margin-top: 8px; }
 
   /* ---------- Equipo ---------- */
+  .team-tabs{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .team-tab{ background: var(--slot); border:1px solid var(--slot-light); color: var(--text-muted); padding:7px 13px; border-radius:2px; font-size:12.5px; font-weight:600; }
+  .team-tab.active{ border-color: var(--gold); color: var(--gold); background: rgba(216,171,78,0.1); }
+  .team-tab-actions{ display:flex; gap:8px; flex-wrap:wrap; }
   .team-slots{ display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:12px; margin-bottom: 22px; }
   .team-slot{ background: var(--slot); border-radius:2px; padding:12px; min-height:90px; box-shadow: inset -2px -2px 0 var(--slot-dark), inset 2px 2px 0 var(--slot-light); display:flex; flex-direction:column; justify-content:center; gap:4px; position:relative; }
   .team-slot.empty{ align-items:center; justify-content:center; color: var(--text-faint); font-size:12px; border: 1px dashed var(--slot-light); box-shadow:none; }
@@ -201,6 +205,22 @@
   .extra-row input, .extra-row select{ background: var(--bg-deep); border:1px solid var(--slot-light); color: var(--text); border-radius:2px; padding:5px 6px; font-size:12px; width:100%; }
   .extra-row .del-btn{ background: var(--red-dim); border:none; color:#fff; border-radius:2px; font-size:12px; }
   .empty-hint{ color: var(--text-faint); font-size: 12px; font-style: italic; }
+
+  /* ---------- Colección de cartas ---------- */
+  .dex-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap:8px; margin-top:14px; }
+  .dex-card{ background: var(--slot); border-radius:2px; padding:9px 8px; text-align:center; box-shadow: inset -2px -2px 0 var(--slot-dark), inset 2px 2px 0 var(--slot-light); opacity:.4; filter:grayscale(1); }
+  .dex-card.owned{ opacity:1; filter:none; box-shadow: inset -2px -2px 0 var(--slot-dark), inset 2px 2px 0 var(--gold); }
+  .dex-card.hidden-by-filter{ display:none; }
+  .dex-card .dc-num{ font-family: var(--font-mono); font-size:10px; color: var(--text-faint); }
+  .dex-card.owned .dc-num{ color: var(--gold); }
+  .dex-card .dc-name{ font-size:12px; font-weight:600; margin-top:3px; }
+  .dex-card .dc-count{ font-size:10px; color: var(--text-muted); margin-top:2px; }
+  #openChestBtn:disabled{ opacity:.4; }
+  .card-reveal{ text-align:center; padding: 10px 0; }
+  .card-reveal .cr-num{ font-family: var(--font-mono); color: var(--text-faint); font-size:12px; }
+  .card-reveal .cr-name{ font-family: var(--font-display); font-size:15px; color: var(--gold); margin:10px 0; }
+  .card-reveal .cr-new{ display:inline-block; background: rgba(216,171,78,.15); color: var(--gold); border:1px solid var(--gold-dim); border-radius:10px; padding:3px 10px; font-size:11px; }
+  .card-reveal .cr-dupe{ display:inline-block; background: rgba(255,255,255,.06); color: var(--text-muted); border:1px solid var(--slot-light); border-radius:10px; padding:3px 10px; font-size:11px; }
 
   /* ---------- Buttons ---------- */
   .btn{
@@ -303,6 +323,7 @@
     <button class="nav-btn" data-view="diario"><span class="ic">🌅</span> Login diario</button>
     <button class="nav-btn" data-view="inventario"><span class="ic">🎒</span> Inventario</button>
     <button class="nav-btn" data-view="logros"><span class="ic">🏅</span> Logros</button>
+    <button class="nav-btn" data-view="coleccion"><span class="ic">🃏</span> Colección</button>
     <button class="nav-btn" data-view="perfil"><span class="ic">🧢</span> Perfil</button>
     <button class="nav-btn" data-view="resumen"><span class="ic">📇</span> Resumen</button>
     <button class="nav-btn" data-view="datos"><span class="ic">💾</span> Exportar / Importar</button>
@@ -378,9 +399,15 @@
     <!-- EQUIPO ACTUAL -->
     <section id="view-equipo" class="view">
       <div class="card">
-        <h2 class="section-title">Equipo actual</h2>
-        <p style="margin-top:-8px">Elegí hasta 6 Pokémon vivos de tu bitácora como tu equipo activo. Es solo para organizarte, no afecta el resto del registro.</p>
-        <div class="team-slots" id="teamSlots"></div>
+        <h2 class="section-title">Creador de equipos</h2>
+        <p style="margin-top:-8px">Armá tantos equipos como quieras (uno para PvP, otro para explorar, etc.). Cada uno acepta hasta 6 Pokémon vivos de tu bitácora.</p>
+        <div class="team-tabs" id="teamTabs"></div>
+        <div class="team-tab-actions">
+          <button class="btn btn-sm" id="newTeamBtn">+ Nuevo equipo</button>
+          <button class="btn btn-sm" id="renameTeamBtn">Renombrar</button>
+          <button class="btn btn-danger btn-sm" id="deleteTeamBtn">Eliminar equipo</button>
+        </div>
+        <div class="team-slots" id="teamSlots" style="margin-top:16px;"></div>
       </div>
       <div class="card">
         <h3 class="sub-title">Elegir Pokémon (solo vivos)</h3>
@@ -447,6 +474,36 @@
         <h2 class="section-title">Logros</h2>
         <p style="margin-top:-8px" id="badgeSummary"></p>
         <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+    </section>
+
+    <!-- COLECCIÓN -->
+    <section id="view-coleccion" class="view">
+      <div class="card">
+        <h2 class="section-title">Colección de cartas</h2>
+        <p style="margin-top:-8px">Conseguí un Token de Carta todos los días (login diario) y cada vez que desbloqueás un logro. Usalo para abrir un cofre y sumar una carta al azar — es solo para coleccionar, no afecta las reglas del Locke.</p>
+        <div class="btn-row" style="margin-bottom:14px">
+          <button class="btn btn-gold btn-sm" id="openChestBtn">Abrir cofre (1 Token de Carta)</button>
+          <span class="empty-hint" id="cartaTokenCount" style="align-self:center"></span>
+        </div>
+        <div class="biome-progress">
+          <div class="bar-track"><div class="bar-fill" id="collectionBarFill" style="width:0%"></div></div>
+          <span id="collectionProgressLabel" class="empty-hint" style="font-style:normal">Cargando Pokédex...</span>
+        </div>
+        <div class="biome-filters">
+          <input type="text" id="collectionSearch" placeholder="Buscar por nombre o número de Pokédex...">
+          <select id="collectionStatusFilter">
+            <option value="all">Todos</option>
+            <option value="owned">Solo conseguidos</option>
+            <option value="missing">Solo faltantes</option>
+          </select>
+        </div>
+        <div id="collectionStatusMsg" class="empty-hint"></div>
+        <div class="dex-grid" id="dexGrid"></div>
+      </div>
+      <div class="card">
+        <h3 class="sub-title">Últimas cartas conseguidas</h3>
+        <table class="history-table" id="cardHistoryTable"><thead><tr><th>Fecha</th><th>Carta</th><th>Origen</th></tr></thead><tbody></tbody></table>
       </div>
     </section>
 
@@ -520,6 +577,24 @@
   "use strict";
 
   /* ================= DATA ================= */
+  var POKEDEX_FALLBACK = [
+    "Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon","Charizard","Squirtle","Wartortle","Blastoise",
+    "Caterpie","Metapod","Butterfree","Weedle","Kakuna","Beedrill","Pidgey","Pidgeotto","Pidgeot","Rattata","Raticate",
+    "Spearow","Fearow","Ekans","Arbok","Pikachu","Raichu","Sandshrew","Sandslash","Nidoran F","Nidorina","Nidoqueen",
+    "Nidoran M","Nidorino","Nidoking","Clefairy","Clefable","Vulpix","Ninetales","Jigglypuff","Wigglytuff","Zubat",
+    "Golbat","Oddish","Gloom","Vileplume","Paras","Parasect","Venonat","Venomoth","Diglett","Dugtrio","Meowth",
+    "Persian","Psyduck","Golduck","Mankey","Primeape","Growlithe","Arcanine","Poliwag","Poliwhirl","Poliwrath",
+    "Abra","Kadabra","Alakazam","Machop","Machoke","Machamp","Bellsprout","Weepinbell","Victreebel","Tentacool",
+    "Tentacruel","Geodude","Graveler","Golem","Ponyta","Rapidash","Slowpoke","Slowbro","Magnemite","Magneton",
+    "Farfetch'd","Doduo","Dodrio","Seel","Dewgong","Grimer","Muk","Shellder","Cloyster","Gastly","Haunter","Gengar",
+    "Onix","Drowzee","Hypno","Krabby","Kingler","Voltorb","Electrode","Exeggcute","Exeggutor","Cubone","Marowak",
+    "Hitmonlee","Hitmonchan","Lickitung","Koffing","Weezing","Rhyhorn","Rhydon","Chansey","Tangela","Kangaskhan",
+    "Horsea","Seadra","Goldeen","Seaking","Staryu","Starmie","Mr. Mime","Scyther","Jynx","Electabuzz","Magmar",
+    "Pinsir","Tauros","Magikarp","Gyarados","Lapras","Ditto","Eevee","Vaporeon","Jolteon","Flareon","Porygon",
+    "Omanyte","Omastar","Kabuto","Kabutops","Aerodactyl","Snorlax","Articuno","Zapdos","Moltres","Dratini",
+    "Dragonair","Dragonite","Mewtwo","Mew"
+  ];
+
   var BIOMES = [
     {g:"Océanos", items:[
       ["ocean","Océano"],["deep_ocean","Océano Profundo"],["warm_ocean","Océano Cálido"],
@@ -608,7 +683,8 @@
     {key:"capsulaHabilidad", label:"Cápsula de Habilidad", desc:"Cambia la habilidad de un Pokémon por otra de su set."},
     {key:"masterBall", label:"Master Ball", desc:"Captura garantizada, sin depender de la Poké Ball usada."},
     {key:"intercambio", label:"Token de Intercambio", desc:"Habilita un trade puntual entre vos y tu compañero, fuera de las reglas normales."},
-    {key:"comodin", label:"Token Comodín", desc:"Capturá cualquier Pokémon sin importar el bioma en el que estás."}
+    {key:"comodin", label:"Token Comodín", desc:"Capturá cualquier Pokémon sin importar el bioma en el que estás."},
+    {key:"carta", label:"Token de Carta", desc:"Abrí un cofre y conseguí una carta de Pokémon al azar para tu colección. Es solo coleccionable, no afecta las reglas."}
   ];
 
   var DAILY_SEGMENTS = [
@@ -633,15 +709,20 @@
   function defaultState(){
     var biomes = {};
     BIOMES.forEach(function(g){ g.items.forEach(function(it){ biomes[it[0]] = {pokemon:"", nickname:"", status:"vivo"}; }); });
+    var firstTeamId = uid();
     return {
       playerName: "Entrenador",
       createdAt: todayStr(),
       biomes: biomes,
       extras: {otros:[], shinys:[], dominantes:[], legendarios:[]},
-      tokens: {crianza:0, dominante:0, legendario:0, revivir:0, intentoExtra:0, capsulaHabilidad:0, masterBall:0, intercambio:0, comodin:0},
+      tokens: {crianza:0, dominante:0, legendario:0, revivir:0, intentoExtra:0, capsulaHabilidad:0, masterBall:0, intercambio:0, comodin:0, carta:0},
       dailyLogin: {lastClaim:null, history:[]},
       pvpRoulette: {history:[]},
-      team: []
+      teams: [{id: firstTeamId, name:"Equipo 1", members: []}],
+      activeTeamId: firstTeamId,
+      achievementsUnlockedIds: [],
+      collection: {},
+      cardHistory: []
     };
   }
 
@@ -701,9 +782,34 @@
     if(parsed.pvpRoulette){
       base.pvpRoulette.history = Array.isArray(parsed.pvpRoulette.history) ? parsed.pvpRoulette.history : [];
     }
-    if(Array.isArray(parsed.team)){
-      base.team = parsed.team.filter(function(k){ return typeof k === "string"; });
+    if(Array.isArray(parsed.teams) && parsed.teams.length){
+      base.teams = parsed.teams.map(function(t){
+        return {
+          id: t && t.id ? t.id : uid(),
+          name: (t && typeof t.name === "string" && t.name.trim()) ? t.name.trim() : "Equipo",
+          members: (t && Array.isArray(t.members)) ? t.members.filter(function(k){ return typeof k === "string"; }) : []
+        };
+      });
+      base.activeTeamId = (parsed.activeTeamId && base.teams.some(function(t){ return t.id === parsed.activeTeamId; }))
+        ? parsed.activeTeamId : base.teams[0].id;
+    }else if(Array.isArray(parsed.team)){
+      base.teams[0].members = parsed.team.filter(function(k){ return typeof k === "string"; });
+      base.activeTeamId = base.teams[0].id;
     }
+    if(Number.isFinite(parsed.achievementSpins)){
+      // migración: los giros pendientes de la vieja ruleta de logros se convierten en Tokens de Carta
+      base.tokens.carta = (base.tokens.carta || 0) + parsed.achievementSpins;
+    }
+    if(Array.isArray(parsed.achievementsUnlockedIds)) base.achievementsUnlockedIds = parsed.achievementsUnlockedIds.filter(function(k){ return typeof k === "string"; });
+    if(parsed.collection && typeof parsed.collection === "object"){
+      Object.keys(parsed.collection).forEach(function(dex){
+        var entry = parsed.collection[dex];
+        if(entry && Number.isFinite(entry.count) && entry.count > 0){
+          base.collection[dex] = {count: entry.count, firstObtained: entry.firstObtained || todayStr()};
+        }
+      });
+    }
+    if(Array.isArray(parsed.cardHistory)) base.cardHistory = parsed.cardHistory;
     return base;
   }
 
@@ -763,6 +869,36 @@
     });
   }
 
+  function promptModal(title, message, defaultValue){
+    return new Promise(function(resolve){
+      var root = document.getElementById("modal-root");
+      var overlay = document.createElement("div");
+      overlay.className = "modal-overlay";
+      overlay.innerHTML =
+        '<div class="modal-box">' +
+          '<h4>' + escapeHtml(title) + '</h4>' +
+          '<p>' + escapeHtml(message) + '</p>' +
+          '<input type="text" id="promptInput" value="' + escapeHtml(defaultValue||"") + '" style="width:100%;background:var(--bg-deep);border:1px solid var(--slot-light);color:var(--text);border-radius:2px;padding:8px 10px;font-size:13px;margin-bottom:16px;">' +
+          '<div class="modal-actions">' +
+            '<button class="btn btn-sm" data-act="cancel">Cancelar</button>' +
+            '<button class="btn btn-primary btn-sm" data-act="ok">Guardar</button>' +
+          '</div>' +
+        '</div>';
+      root.appendChild(overlay);
+      var input = overlay.querySelector("#promptInput");
+      input.focus();
+      input.select();
+      input.addEventListener("keydown", function(e){ if(e.key === "Enter") cleanup(input.value); if(e.key === "Escape") cleanup(null); });
+      overlay.addEventListener("click", function(e){
+        if(e.target === overlay){ cleanup(null); }
+        var act = e.target.getAttribute("data-act");
+        if(act === "ok") cleanup(input.value);
+        if(act === "cancel") cleanup(null);
+      });
+      function cleanup(result){ overlay.remove(); resolve(result); }
+    });
+  }
+
   /* ================= NAV ================= */
   document.querySelectorAll(".nav-btn").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -772,6 +908,7 @@
       document.getElementById("view-" + btn.dataset.view).classList.add("active");
       if(btn.dataset.view === "equipo") renderTeam();
       if(btn.dataset.view === "logros") renderAchievements();
+      if(btn.dataset.view === "coleccion") renderCollection();
       if(btn.dataset.view === "resumen") renderResumen();
       if(btn.dataset.view === "perfil") renderProfile();
     });
@@ -930,6 +1067,177 @@
     }
   });
 
+  /* ================= POKÉDEX / COLECCIÓN DE CARTAS ================= */
+  var POKEDEX_CACHE_KEY = "cobblemonLockePokedexCache_v1";
+  var pokedexList = POKEDEX_FALLBACK.slice();
+  var pokedexSource = "fallback";
+
+  function loadPokedexCache(){
+    try{
+      var raw = localStorage.getItem(POKEDEX_CACHE_KEY);
+      if(raw){
+        var arr = JSON.parse(raw);
+        if(Array.isArray(arr) && arr.length > pokedexList.length){
+          pokedexList = arr;
+          pokedexSource = "cache";
+        }
+      }
+    }catch(e){ /* sin caché disponible, seguimos con el fallback */ }
+  }
+
+  function prettifyPokeName(raw){
+    return raw.split("-").map(function(w){ return w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
+  }
+
+  function fetchFullPokedex(){
+    var msgEl = document.getElementById("collectionStatusMsg");
+    if(typeof fetch === "undefined"){
+      if(msgEl) msgEl.textContent = "Tu navegador no soporta descargar la lista completa. Se muestra la Pokédex de Kanto (151).";
+      return;
+    }
+    if(msgEl) msgEl.textContent = "Buscando la Pokédex completa online...";
+    try{
+      fetch("https://pokeapi.co/api/v2/pokemon-species?limit=2000")
+        .then(function(r){ if(!r.ok) throw new Error("bad status"); return r.json(); })
+        .then(function(data){
+          var parsed = data.results.map(function(item){
+            var m = item.url.match(/\/pokemon-species\/(\d+)\//);
+            return {id: m ? parseInt(m[1],10) : null, name: prettifyPokeName(item.name)};
+          }).filter(function(x){ return x.id; });
+          var names = [];
+          parsed.forEach(function(x){ names[x.id-1] = x.name; });
+          for(var i=0;i<names.length;i++){ if(!names[i]) names[i] = "Pokémon #" + (i+1); }
+          if(names.length > pokedexList.length){
+            pokedexList = names;
+            pokedexSource = "live";
+            try{ localStorage.setItem(POKEDEX_CACHE_KEY, JSON.stringify(names)); }catch(e){}
+          }
+          if(msgEl) msgEl.textContent = "";
+          if(document.getElementById("view-coleccion").classList.contains("active")) renderCollection();
+        })
+        .catch(function(){
+          if(msgEl){
+            msgEl.textContent = pokedexSource === "fallback"
+              ? "No se pudo conectar a internet: por ahora se muestra solo la Pokédex de Kanto (151). Con conexión se completa sola."
+              : "";
+          }
+        });
+    }catch(e){
+      if(msgEl) msgEl.textContent = "No se pudo conectar a internet: por ahora se muestra solo la Pokédex de Kanto (151).";
+    }
+  }
+
+  function getCollectionStats(){
+    var owned = Object.keys(state.collection).filter(function(k){ return state.collection[k] && state.collection[k].count > 0; }).length;
+    return {owned: owned, total: pokedexList.length};
+  }
+
+  function grantRandomCard(origin){
+    var idx = Math.floor(Math.random() * pokedexList.length);
+    var dex = idx + 1;
+    var name = pokedexList[idx];
+    var key = String(dex);
+    var isNew = !state.collection[key];
+    if(isNew){
+      state.collection[key] = {count: 1, firstObtained: todayStr()};
+    }else{
+      state.collection[key].count += 1;
+    }
+    state.cardHistory.unshift({date: todayStr(), dex: dex, name: name, origin: origin, isNew: isNew});
+    if(state.cardHistory.length > 200) state.cardHistory.length = 200;
+    saveState();
+    return {dex: dex, name: name, isNew: isNew};
+  }
+
+  function revealCardModal(card){
+    var root = document.getElementById("modal-root");
+    var overlay = document.createElement("div");
+    overlay.className = "modal-overlay";
+    var dupeCount = card.isNew ? 0 : (state.collection[String(card.dex)] ? state.collection[String(card.dex)].count : 1);
+    overlay.innerHTML =
+      '<div class="modal-box">' +
+        '<div class="card-reveal">' +
+          '<div class="cr-num">#' + String(card.dex).padStart(3,"0") + '</div>' +
+          '<div class="cr-name">' + escapeHtml(card.name) + '</div>' +
+          '<span class="' + (card.isNew ? "cr-new" : "cr-dupe") + '">' + (card.isNew ? "¡Nueva en tu colección!" : "Repetida (x" + dupeCount + ")") + '</span>' +
+        '</div>' +
+        '<div class="modal-actions" style="margin-top:16px;justify-content:center;"><button class="btn btn-primary btn-sm" data-act="ok">Genial</button></div>' +
+      '</div>';
+    root.appendChild(overlay);
+    overlay.addEventListener("click", function(e){
+      if(e.target === overlay || e.target.getAttribute("data-act") === "ok") overlay.remove();
+    });
+  }
+
+  function updateCartaCount(){
+    var el = document.getElementById("cartaTokenCount");
+    if(!el) return;
+    var n = state.tokens.carta || 0;
+    el.textContent = n + (n === 1 ? " Token de Carta disponible" : " Tokens de Carta disponibles");
+    document.getElementById("openChestBtn").disabled = n <= 0;
+  }
+
+  function renderCollection(){
+    var stats = getCollectionStats();
+    document.getElementById("collectionProgressLabel").textContent = stats.owned + " / " + stats.total + " conseguidos";
+    document.getElementById("collectionBarFill").style.width = stats.total ? Math.round((stats.owned/stats.total)*100) + "%" : "0%";
+    updateCartaCount();
+    var grid = document.getElementById("dexGrid");
+    grid.innerHTML = pokedexList.map(function(name, i){
+      var dex = i + 1;
+      var entry = state.collection[String(dex)];
+      var owned = !!(entry && entry.count > 0);
+      return '<div class="dex-card' + (owned ? ' owned' : '') + '" data-dex="' + dex + '" data-name="' + escapeHtml(name.toLowerCase()) + '">' +
+        '<div class="dc-num">#' + String(dex).padStart(3,"0") + '</div>' +
+        '<div class="dc-name">' + (owned ? escapeHtml(name) : "???") + '</div>' +
+        (owned && entry.count > 1 ? '<div class="dc-count">x' + entry.count + '</div>' : '') +
+      '</div>';
+    }).join("");
+    applyCollectionFilter();
+    renderCardHistory();
+  }
+
+  function applyCollectionFilter(){
+    var q = (document.getElementById("collectionSearch").value || "").trim().toLowerCase();
+    var statusFilter = document.getElementById("collectionStatusFilter").value;
+    document.querySelectorAll("#dexGrid .dex-card").forEach(function(card){
+      var owned = card.classList.contains("owned");
+      var matchesText = !q || card.dataset.dex.indexOf(q) !== -1 || (owned && card.dataset.name.indexOf(q) !== -1);
+      var matchesStatus = statusFilter === "all" || (statusFilter === "owned" && owned) || (statusFilter === "missing" && !owned);
+      card.classList.toggle("hidden-by-filter", !(matchesText && matchesStatus));
+    });
+  }
+  document.getElementById("collectionSearch").addEventListener("input", applyCollectionFilter);
+  document.getElementById("collectionStatusFilter").addEventListener("change", applyCollectionFilter);
+
+  function renderCardHistory(){
+    var tbody = document.querySelector("#cardHistoryTable tbody");
+    if(!state.cardHistory.length){
+      tbody.innerHTML = '<tr><td colspan="3" class="empty-hint">Todavía no conseguiste cartas.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.cardHistory.slice(0,30).map(function(h){
+      return "<tr><td>" + fmtDate(h.date) + "</td><td>#" + String(h.dex).padStart(3,"0") + " " + escapeHtml(h.name) +
+        (h.isNew ? ' <span class="tag crianza">nueva</span>' : '') + "</td><td>" + escapeHtml(h.origin) + "</td></tr>";
+    }).join("");
+  }
+
+  document.getElementById("openChestBtn").addEventListener("click", function(){
+    if((state.tokens.carta || 0) <= 0){
+      toast("No tenés Tokens de Carta. Conseguís uno por día (login diario) y uno por cada logro.", true);
+      return;
+    }
+    confirmModal("Abrir cofre", "Vas a gastar 1 Token de Carta para conseguir una carta al azar. ¿Confirmás?").then(function(ok){
+      if(!ok) return;
+      state.tokens.carta -= 1;
+      var card = grantRandomCard("Cofre");
+      saveState();
+      renderInventory();
+      renderCollection();
+      revealCardModal(card);
+    });
+  });
+
   /* ================= BÚSQUEDA / FILTRO DE BIOMAS ================= */
   function applyBiomeFilter(){
     var q = (document.getElementById("biomeSearch").value || "").trim().toLowerCase();
@@ -987,15 +1295,80 @@
     return list;
   }
 
-  function cleanTeam(){
-    var validKeys = getAllCapturedEntries().filter(function(e){ return e.status !== "muerto"; }).map(function(e){ return e.key; });
-    var before = state.team.length;
-    state.team = state.team.filter(function(k){ return validKeys.indexOf(k) !== -1; });
-    if(state.team.length !== before) saveState();
+  function getActiveTeam(){
+    var t = state.teams.find(function(t){ return t.id === state.activeTeamId; });
+    return t || state.teams[0];
   }
 
+  function cleanTeams(){
+    var validKeys = getAllCapturedEntries().filter(function(e){ return e.status !== "muerto"; }).map(function(e){ return e.key; });
+    var changed = false;
+    state.teams.forEach(function(t){
+      var before = t.members.length;
+      t.members = t.members.filter(function(k){ return validKeys.indexOf(k) !== -1; });
+      if(t.members.length !== before) changed = true;
+    });
+    if(!state.teams.some(function(t){ return t.id === state.activeTeamId; })){
+      state.activeTeamId = state.teams[0].id;
+      changed = true;
+    }
+    if(changed) saveState();
+  }
+
+  function renderTeamTabs(){
+    var tabsEl = document.getElementById("teamTabs");
+    tabsEl.innerHTML = state.teams.map(function(t){
+      return '<button class="team-tab' + (t.id === state.activeTeamId ? ' active' : '') + '" data-team="' + t.id + '">' +
+        escapeHtml(t.name) + ' (' + t.members.length + '/6)</button>';
+    }).join("");
+  }
+  document.getElementById("teamTabs").addEventListener("click", function(e){
+    var id = e.target.getAttribute("data-team");
+    if(!id) return;
+    state.activeTeamId = id;
+    saveState();
+    renderTeam();
+  });
+
+  document.getElementById("newTeamBtn").addEventListener("click", function(){
+    if(state.teams.length >= 8){ toast("Máximo 8 equipos.", true); return; }
+    promptModal("Nuevo equipo", "Nombre del equipo:", "Equipo " + (state.teams.length + 1)).then(function(name){
+      if(name === null) return;
+      var t = {id: uid(), name: name.trim() ? name.trim() : "Equipo " + (state.teams.length + 1), members: []};
+      state.teams.push(t);
+      state.activeTeamId = t.id;
+      saveState();
+      renderTeam();
+      toast("Equipo creado.");
+    });
+  });
+  document.getElementById("renameTeamBtn").addEventListener("click", function(){
+    var active = getActiveTeam();
+    promptModal("Renombrar equipo", "Nuevo nombre para \"" + active.name + "\":", active.name).then(function(name){
+      if(name === null || !name.trim()) return;
+      active.name = name.trim();
+      saveState();
+      renderTeam();
+      toast("Equipo renombrado.");
+    });
+  });
+  document.getElementById("deleteTeamBtn").addEventListener("click", function(){
+    if(state.teams.length <= 1){ toast("Necesitás al menos un equipo.", true); return; }
+    var active = getActiveTeam();
+    confirmModal("Eliminar equipo", "¿Eliminar \"" + active.name + "\"? Los Pokémon siguen en tu bitácora, solo se borra esta lista.").then(function(ok){
+      if(!ok) return;
+      state.teams = state.teams.filter(function(t){ return t.id !== active.id; });
+      state.activeTeamId = state.teams[0].id;
+      saveState();
+      renderTeam();
+      toast("Equipo eliminado.");
+    });
+  });
+
   function renderTeam(){
-    cleanTeam();
+    cleanTeams();
+    renderTeamTabs();
+    var active = getActiveTeam();
     var all = getAllCapturedEntries();
     var byKey = {};
     all.forEach(function(e){ byKey[e.key] = e; });
@@ -1003,7 +1376,7 @@
     var slotsEl = document.getElementById("teamSlots");
     var slotsHtml = "";
     for(var i=0;i<6;i++){
-      var key = state.team[i];
+      var key = active.members[i];
       var e = key ? byKey[key] : null;
       if(e){
         slotsHtml += '<div class="team-slot" data-key="' + e.key + '">' +
@@ -1021,6 +1394,7 @@
   }
 
   function renderTeamPicker(){
+    var active = getActiveTeam();
     var q = (document.getElementById("teamSearch").value || "").trim().toLowerCase();
     var all = getAllCapturedEntries().filter(function(e){ return e.status !== "muerto"; });
     if(q){
@@ -1036,7 +1410,7 @@
       return;
     }
     picker.innerHTML = all.map(function(e){
-      var inTeam = state.team.indexOf(e.key) !== -1;
+      var inTeam = active.members.indexOf(e.key) !== -1;
       return '<div class="picker-row' + (inTeam ? ' in-team' : '') + '" data-key="' + e.key + '">' +
         '<div class="pr-info"><span>' + escapeHtml(e.species) + (e.nickname ? ' "' + escapeHtml(e.nickname) + '"' : '') + '</span>' +
         '<span class="pr-origin">' + escapeHtml(e.origin) + '</span></div>' +
@@ -1049,7 +1423,8 @@
     if(e.target.classList.contains("ts-remove")){
       var slot = e.target.closest(".team-slot");
       var key = slot.dataset.key;
-      state.team = state.team.filter(function(k){ return k !== key; });
+      var active = getActiveTeam();
+      active.members = active.members.filter(function(k){ return k !== key; });
       saveState();
       renderTeam();
     }
@@ -1057,24 +1432,40 @@
   document.getElementById("teamPicker").addEventListener("click", function(e){
     var key = e.target.getAttribute("data-toggle");
     if(!key) return;
-    var idx = state.team.indexOf(key);
+    var active = getActiveTeam();
+    var idx = active.members.indexOf(key);
     if(idx !== -1){
-      state.team.splice(idx,1);
+      active.members.splice(idx,1);
     }else{
-      if(state.team.length >= 6){ toast("Tu equipo ya tiene 6 Pokémon. Quitá uno primero.", true); return; }
-      state.team.push(key);
+      if(active.members.length >= 6){ toast("Este equipo ya tiene 6 Pokémon. Quitá uno primero.", true); return; }
+      active.members.push(key);
     }
     saveState();
     renderTeam();
+    updateChips();
   });
   document.getElementById("teamSearch").addEventListener("input", renderTeamPicker);
 
   /* ================= LOGROS ================= */
   var ACHIEVEMENTS = [
+    {id:"first_catch", icon:"🎣", name:"Primera captura", desc:"Atrapaste tu primer Pokémon.",
+      check: function(s){ return s.capturados >= 1; }},
+    {id:"ten_biomes", icon:"🧭", name:"Diez biomas", desc:"Completaste 10 biomas o más.",
+      check: function(s){ return s.biomasCompletados >= 10; }},
     {id:"nether", icon:"🔥", name:"Explorador del Nether", desc:"Capturaste en los 5 biomas del Nether.",
       check: function(s,st){ return ["nether_wastes","crimson_forest","warped_forest","soul_sand_valley","basalt_deltas"].every(function(id){ return st.biomes[id].pokemon.trim(); }); }},
     {id:"end", icon:"🌌", name:"Viajero del End", desc:"Capturaste en los 5 biomas del End.",
       check: function(s,st){ return ["the_end","end_highlands","end_midlands","end_barrens","small_end_islands"].every(function(id){ return st.biomes[id].pokemon.trim(); }); }},
+    {id:"caves", icon:"🕳️", name:"Espeleólogo", desc:"Capturaste en las 3 cuevas especiales (Espeleotemas, Exuberantes, Deep Dark).",
+      check: function(s,st){ return ["dripstone_caves","lush_caves","deep_dark"].every(function(id){ return st.biomes[id].pokemon.trim(); }); }},
+    {id:"mountains", icon:"⛰️", name:"Rey de las montañas", desc:"Capturaste en los 9 biomas de montaña.",
+      check: function(s,st){ return ["windswept_hills","windswept_gravelly_hills","windswept_forest","meadow","grove","snowy_slopes","jagged_peaks","frozen_peaks","stony_peaks"].every(function(id){ return st.biomes[id].pokemon.trim(); }); }},
+    {id:"jungle", icon:"🌴", name:"Selvático", desc:"Capturaste en los 3 biomas de selva.",
+      check: function(s,st){ return ["jungle","sparse_jungle","bamboo_jungle"].every(function(id){ return st.biomes[id].pokemon.trim(); }); }},
+    {id:"swamp", icon:"🐊", name:"Maestro pantanero", desc:"Capturaste en pantano y pantano de manglares.",
+      check: function(s,st){ return ["swamp","mangrove_swamp"].every(function(id){ return st.biomes[id].pokemon.trim(); }); }},
+    {id:"savanna", icon:"🦁", name:"Sabana completa", desc:"Capturaste en los 3 biomas de sabana.",
+      check: function(s,st){ return ["savanna","savanna_plateau","windswept_savanna"].every(function(id){ return st.biomes[id].pokemon.trim(); }); }},
     {id:"quarter", icon:"🧭", name:"Primeros pasos", desc:"Completaste 15 biomas o más.",
       check: function(s){ return s.biomasCompletados >= 15; }},
     {id:"half", icon:"🗺️", name:"Mitad del camino", desc:"Completaste 30 biomas o más.",
@@ -1083,22 +1474,52 @@
       check: function(s){ return s.biomasCompletados >= BIOME_TOTAL; }},
     {id:"sixty", icon:"📖", name:"Equipo de toda una vida", desc:"Llegaste a 60 Pokémon capturados en total.",
       check: function(s){ return s.capturados >= 60; }},
+    {id:"shiny1", icon:"✨", name:"Primer brillo", desc:"Capturaste tu primer shiny.",
+      check: function(s){ return s.shinys >= 1; }},
     {id:"shiny3", icon:"✨", name:"Cazador brillante", desc:"Capturaste 3 shinys o más.",
       check: function(s){ return s.shinys >= 3; }},
+    {id:"shiny10", icon:"🌟", name:"Coleccionista brillante", desc:"Capturaste 10 shinys o más.",
+      check: function(s){ return s.shinys >= 10; }},
     {id:"dominant1", icon:"💪", name:"Domador", desc:"Capturaste tu primer dominante.",
       check: function(s){ return s.dominantes >= 1; }},
+    {id:"dominant3", icon:"🐗", name:"Manada dominante", desc:"Capturaste 3 dominantes o más.",
+      check: function(s){ return s.dominantes >= 3; }},
     {id:"legend1", icon:"👑", name:"Leyenda viva", desc:"Capturaste tu primer legendario.",
       check: function(s){ return s.legendarios >= 1; }},
+    {id:"legend3", icon:"🔱", name:"Panteón legendario", desc:"Capturaste 3 legendarios o más.",
+      check: function(s){ return s.legendarios >= 3; }},
+    {id:"streak3", icon:"🔥", name:"Buen comienzo", desc:"Racha de 3 días seguidos en el login diario.",
+      check: function(s){ return s.racha >= 3; }},
     {id:"streak7", icon:"🔥", name:"Semana perfecta", desc:"Racha de 7 días seguidos en el login diario.",
       check: function(s){ return s.racha >= 7; }},
+    {id:"streak30", icon:"📅", name:"Racha de un mes", desc:"Racha de 30 días seguidos en el login diario.",
+      check: function(s){ return s.racha >= 30; }},
+    {id:"days10", icon:"🗓️", name:"Diez días jugados", desc:"Reclamaste el login diario 10 días distintos.",
+      check: function(s){ return s.diasLogueados >= 10; }},
+    {id:"days50", icon:"🗓️", name:"Cincuenta días jugados", desc:"Reclamaste el login diario 50 días distintos.",
+      check: function(s){ return s.diasLogueados >= 50; }},
     {id:"noloss", icon:"🛡️", name:"Sin bajas", desc:"10 capturas o más y ninguna debilitada.",
       check: function(s){ return s.capturados >= 10 && s.muertos === 0; }},
+    {id:"perfect_run", icon:"🕊️", name:"Corrida perfecta", desc:"30 capturas o más y ninguna debilitada.",
+      check: function(s){ return s.capturados >= 30 && s.muertos === 0; }},
     {id:"survivor", icon:"💀", name:"Superviviente", desc:"Perdiste 10 Pokémon o más en el camino.",
       check: function(s){ return s.muertos >= 10; }},
+    {id:"battle_worn", icon:"☠️", name:"Curtido en batalla", desc:"Perdiste 20 Pokémon o más en el camino.",
+      check: function(s){ return s.muertos >= 20; }},
     {id:"pvpwins5", icon:"⚔️", name:"Duelista", desc:"Ganaste 5 combates PvP o más.",
       check: function(s,st){ return st.pvpRoulette.history.length >= 5; }},
-    {id:"fullteam", icon:"🧩", name:"Equipo completo", desc:"Armaste un equipo activo de 6 Pokémon.",
-      check: function(s,st){ return st.team.length >= 6; }}
+    {id:"pvpwins10", icon:"🏹", name:"Veterano de arena", desc:"Ganaste 10 combates PvP o más.",
+      check: function(s,st){ return st.pvpRoulette.history.length >= 10; }},
+    {id:"fullteam", icon:"🧩", name:"Equipo completo", desc:"Armaste un equipo de 6 Pokémon.",
+      check: function(s,st){ return st.teams.some(function(t){ return t.members.length >= 6; }); }},
+    {id:"multiteam", icon:"🧠", name:"Estratega", desc:"Creaste 3 equipos distintos.",
+      check: function(s,st){ return st.teams.length >= 3; }},
+    {id:"pockets_full", icon:"🎒", name:"Bolsillos llenos", desc:"Tenés 15 tokens o más juntos en el inventario.",
+      check: function(s){ return s.tokensTotal >= 15; }},
+    {id:"cards10", icon:"🃏", name:"Coleccionista", desc:"Conseguiste 10 cartas distintas.",
+      check: function(s){ return s.cartas >= 10; }},
+    {id:"cards_full", icon:"📚", name:"Pokédex completa", desc:"Conseguiste todas las cartas disponibles en tu colección.",
+      check: function(s){ return s.cartasTotal > 0 && s.cartas >= s.cartasTotal; }}
   ];
 
   function getUnlockedAchievements(){
@@ -1126,7 +1547,8 @@
     var stats = [
       [s.capturados, "Capturados"], [s.biomasCompletados + "/" + BIOME_TOTAL, "Biomas"],
       [s.vivos, "Vivos"], [s.muertos, "Debilitados"],
-      [s.shinys, "Shinys"], [s.diasLogueados, "Días jugados"]
+      [s.shinys, "Shinys"], [s.diasLogueados, "Días jugados"],
+      [s.cartas + "/" + s.cartasTotal, "Cartas"]
     ];
     document.getElementById("rcStats").innerHTML = stats.map(function(b){
       return '<div class="rc-stat"><div class="v">' + b[0] + '</div><div class="l">' + b[1] + '</div></div>';
@@ -1201,6 +1623,20 @@
   buildWheel(document.getElementById("pvpWheel"), document.getElementById("pvpLegend"), PVP_SEGMENTS);
   buildWheel(document.getElementById("dailyWheel"), document.getElementById("dailyLegend"), DAILY_SEGMENTS);
 
+  function checkNewAchievements(){
+    var unlocked = getUnlockedAchievements();
+    var newly = unlocked.filter(function(a){ return state.achievementsUnlockedIds.indexOf(a.id) === -1; });
+    if(!newly.length) return;
+    newly.forEach(function(a){
+      state.achievementsUnlockedIds.push(a.id);
+      state.tokens.carta = (state.tokens.carta || 0) + 1;
+    });
+    saveState();
+    newly.forEach(function(a){ toast("🏅 Logro desbloqueado: " + a.name + " (+1 Token de Carta)"); });
+    renderInventory();
+    if(document.getElementById("view-logros").classList.contains("active")) renderAchievements();
+  }
+
   document.getElementById("pvpSpinBtn").addEventListener("click", function(){
     var btn = this;
     btn.disabled = true;
@@ -1228,17 +1664,21 @@
     document.getElementById("dailyResultBox").classList.remove("won");
     spinWheel("daily", document.getElementById("dailyWheel"), DAILY_SEGMENTS, function(seg){
       state.tokens[seg.tokenKey] = (state.tokens[seg.tokenKey]||0) + 1;
+      state.tokens.carta = (state.tokens.carta || 0) + 1;
       state.dailyLogin.lastClaim = todayStr();
       state.dailyLogin.history.unshift({date: todayStr(), reward: seg.reward});
+      var dailyCard = grantRandomCard("Login diario");
       saveState();
-      document.getElementById("dailyResultBox").textContent = "🎉 Premio: " + seg.reward;
+      document.getElementById("dailyResultBox").textContent = "🎉 Premio: " + seg.reward + " · +1 Token de Carta";
       document.getElementById("dailyResultBox").classList.add("won");
       renderDailyHistory();
       renderInventory();
+      renderCollection();
       updateDailyButtonState();
       updateChips();
       if(document.getElementById("view-perfil").classList.contains("active")) renderProfile();
-      toast("Ganaste: " + seg.reward);
+      toast("Ganaste: " + seg.reward + " y 1 Token de Carta");
+      revealCardModal(dailyCard);
     });
   });
 
@@ -1288,16 +1728,23 @@
     var grid = document.getElementById("tokenGrid");
     grid.innerHTML = TOKEN_DEFS.map(function(t){
       var count = state.tokens[t.key] || 0;
+      var actionBtn = t.key === "carta"
+        ? '<button class="btn btn-sm" data-goto-coleccion="1">Ir a Colección</button>'
+        : '<button class="btn btn-sm" data-use="' + t.key + '" ' + (count<=0?"disabled":"") + '>Usar 1</button>';
       return (
         '<div class="token-card">' +
           '<div class="t-name">' + t.label + '<span class="t-count">' + count + '</span></div>' +
           '<div class="t-desc">' + t.desc + '</div>' +
-          '<button class="btn btn-sm" data-use="' + t.key + '" ' + (count<=0?"disabled":"") + '>Usar 1</button>' +
+          actionBtn +
         '</div>'
       );
     }).join("");
   }
   document.getElementById("tokenGrid").addEventListener("click", function(e){
+    if(e.target.hasAttribute("data-goto-coleccion")){
+      document.querySelector('.nav-btn[data-view="coleccion"]').click();
+      return;
+    }
     var key = e.target.getAttribute("data-use");
     if(!key) return;
     var label = TOKEN_DEFS.find(function(t){ return t.key === key; }).label;
@@ -1321,6 +1768,7 @@
     var all = biomeEntries.concat(extraEntries);
     var muertos = all.filter(function(e){ return e.status === "muerto"; }).length;
     var tokensTotal = Object.values(state.tokens).reduce(function(a,b){ return a+b; },0);
+    var colStats = getCollectionStats();
     return {
       capturados: all.length,
       vivos: all.length - muertos,
@@ -1331,7 +1779,9 @@
       legendarios: state.extras.legendarios.filter(function(r){return r.pokemon.trim();}).length,
       diasLogueados: state.dailyLogin.history.length,
       tokensTotal: tokensTotal,
-      racha: computeStreak()
+      racha: computeStreak(),
+      cartas: colStats.owned,
+      cartasTotal: colStats.total
     };
   }
   function computeStreak(){
@@ -1365,7 +1815,8 @@
       [s.legendarios, "Legendarios"],
       [s.diasLogueados, "Días logueados"],
       [s.racha, "Racha actual (días)"],
-      [s.tokensTotal, "Tokens en inventario"]
+      [s.tokensTotal, "Tokens en inventario"],
+      [s.cartas + "/" + s.cartasTotal, "Cartas coleccionadas"]
     ];
     document.getElementById("statGrid").innerHTML = boxes.map(function(b){
       return '<div class="stat-box"><div class="val">' + b[0] + '</div><div class="lab">' + b[1] + '</div></div>';
@@ -1398,6 +1849,7 @@
       '<div class="chip">💚 <b>' + s.vivos + '</b> vivos</div>' +
       '<div class="chip">💀 <b>' + s.muertos + '</b> debilitados</div>' +
       '<div class="chip">🗺️ <b>' + s.biomasCompletados + '/' + BIOME_TOTAL + '</b> biomas</div>';
+    checkNewAchievements();
   }
 
   /* ================= EXPORT / IMPORT ================= */
@@ -1490,11 +1942,14 @@
     renderProfile();
     renderTeam();
     renderAchievements();
+    renderCollection();
     renderResumen();
     updateChips();
   }
 
+  loadPokedexCache();
   fullRender();
+  fetchFullPokedex();
 })();
 </script>
 </body>
